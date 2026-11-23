@@ -11,9 +11,9 @@
 # %% [markdown]
 # # 第1章 実習　はじめての量子化学計算
 #
-# 上から順に `Shift + Enter` で実行します。
+# 上から順に `Shift + Enter` で実行します。どのセルもそのまま動きます。
 #
-# コードの中の `___` は穴埋めです。埋めてから実行してください。分からないときは、すぐ下の「答え」を開きます。
+# まずは実行して結果を見てから、コメントにある数値を書き換えてもう一度動かしてみましょう。
 
 # %% cellView="form"
 # @title 準備　実行するだけでよい。Colab では最初の1回に30秒ほどかかる
@@ -21,115 +21,129 @@ import sys, subprocess
 if "google.colab" in sys.modules:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyscf", "py3Dmol"], check=True)
 
+import plotly.graph_objects as go
 import py3Dmol
 from pyscf import gto, scf, dft
 from pyscf.tools import cubegen
 
 HARTREE_KCAL = 627.51
 HARTREE_EV = 27.2114
+WATER = "O 0 0 0.117; H 0 0.757 -0.469; H 0 -0.757 -0.469"
+POS, NEG, ACCENT = "#eb6834", "#2a78d6", "#13a06c"
 
 
 def show_orbital(mol, mo, iso=0.05):
     """分子軌道を3Dで表示する。橙は波動関数が正、青は負の領域。"""
     cubegen.orbital(mol, "orbital.cube", mo, nx=60, ny=60, nz=60)
     text = open("orbital.cube").read()
-    view = py3Dmol.view(width=480, height=360)
+    view = py3Dmol.view(width=480, height=340)
     view.addModel(text, "cube")
     view.setStyle({"stick": {"radius": 0.12}, "sphere": {"scale": 0.25}})
-    view.addVolumetricData(text, "cube", {"isoval": iso, "color": "#eb6834", "opacity": 0.85})
-    view.addVolumetricData(text, "cube", {"isoval": -iso, "color": "#2a78d6", "opacity": 0.85})
+    view.addVolumetricData(text, "cube", {"isoval": iso, "color": POS, "opacity": 0.85})
+    view.addVolumetricData(text, "cube", {"isoval": -iso, "color": NEG, "opacity": 0.85})
     view.zoomTo()
     view.show()
+
+
+def plot_h2_curve(distances):
+    """H₂ の結合距離ごとのエネルギーを計算し、ポテンシャル曲線を描く。"""
+    rs = sorted(distances)
+    energies = []
+    for r in rs:
+        mol = gto.M(atom=f"H 0 0 0; H 0 0 {r}", basis="def2-svp", verbose=0)
+        energies.append(dft.RKS(mol, xc="b3lyp").kernel())
+    emin = min(energies)
+    rel = [(e - emin) * HARTREE_KCAL for e in energies]
+    best_r = rs[energies.index(emin)]
+
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=rs, y=rel, mode="lines+markers", line=dict(color=NEG, width=3), marker=dict(size=8)))
+    fig.add_trace(go.Scatter(x=[best_r], y=[0], mode="markers+text", text=[f"最小 {best_r} Å"],
+                             textposition="top center", marker=dict(color=POS, size=12), showlegend=False))
+    fig.update_layout(template="simple_white", height=340, margin=dict(l=55, r=20, t=40, b=45), showlegend=False,
+                      title="H₂ のポテンシャルエネルギー曲線：実験値 0.741 Å",
+                      xaxis_title="原子核の間の距離 / Å", yaxis_title="相対エネルギー / kcal/mol")
+    fig.show()
+
+
+def run_water_scf():
+    """水の SCF 計算を実行し、エネルギーが収束する様子をグラフで描く。"""
+    mol = gto.M(atom=WATER, basis="def2-svp", verbose=0)
+    mf = scf.RHF(mol)
+    mf.init_guess = "hcore"
+    history = []
+    mf.callback = lambda env: history.append(env["e_tot"])
+    mf.kernel()
+
+    steps = list(range(1, len(history) + 1))
+    fig = go.Figure(go.Scatter(x=steps, y=history, mode="lines+markers", line=dict(color=NEG, width=3), marker=dict(size=8)))
+    fig.update_layout(template="simple_white", height=320, margin=dict(l=70, r=20, t=40, b=45),
+                      title=f"水の SCF 収束：{len(history)} 回で収束",
+                      xaxis_title="反復回数", yaxis_title="全エネルギー / Hartree")
+    fig.show()
+    return mol, mf
+
+
+def show_water_orbital(water_result, orbital=4):
+    """水の占有軌道の準位一覧を表示し、選んだ軌道を3Dで描く。"""
+    mol, mf = water_result
+    names = {0: "酸素の 1s", 4: "HOMO"}
+    for i, (e, occ) in enumerate(zip(mf.mo_energy, mf.mo_occ)):
+        if occ > 0:
+            mark = " ← 表示中" if i == orbital else ""
+            label = f"　{names[i]}" if i in names else ""
+            print(f"軌道 {i}: {e * HARTREE_EV:7.1f} eV　電子 {int(occ)} 個{label}{mark}")
+    iso = 0.1 if orbital == 0 else 0.05
+    show_orbital(mol, mf.mo_coeff[:, orbital], iso=iso)
 
 
 print("準備完了")
 
 # %% [markdown]
-# ## 実習1　H₂ の安定な結合距離を探す
+# ## 実習1　H₂ を1回計算してみる
 #
-# 原子核を止めて、結合距離ごとにエネルギーを計算します。HTML 教材の場面2の曲線を、自分で描く実習です。
+# 量子化学計算の基本は、原子の位置・基底関数・汎関数の3つを決めて実行するだけです。
 #
-# 穴埋め：計算したエネルギー `e` を、リスト `energies` の末尾に追加します。
+# 試してみよう：`r = 0.5` や `r = 2.0` に書き換えて再実行し、エネルギーがどう変わるか見てみましょう。
 
 # %%
-distances = [0.5, 0.6, 0.7, 0.74, 0.8, 0.9, 1.0, 1.2, 1.5, 2.0]  # 単位はÅ
-energies = []
-for r in distances:
-    mol = gto.M(atom=f"H 0 0 0; H 0 0 {r}", basis="def2-svp", verbose=0)
-    e = dft.RKS(mol, xc="b3lyp").kernel()
-    【energies.append(e)】
+r = 0.74  # 水素原子の間の距離、単位は Å
 
-# 一番低いエネルギーからの差を、■ の数で表す。■ 1個が 5 kcal/mol
-for r, e in zip(distances, energies):
-    diff = (e - min(energies)) * HARTREE_KCAL
-    print(f"{r:.2f} Å  {diff:5.1f} kcal/mol  " + "■" * round(diff / 5))
+mol = gto.M(atom=f"H 0 0 0; H 0 0 {r}", basis="def2-svp", verbose=0)
+e = dft.RKS(mol, xc="b3lyp").kernel()
+print(f"距離 {r} Å のエネルギー: {e:.6f} Hartree")
 
 # %% [markdown]
-# <details><summary>答え</summary>
+# ## 実習2　結合距離を変えて、ポテンシャルエネルギー曲線を描く
 #
-# `energies.append(e)` です。
+# 原子核を止めて距離ごとにエネルギーを計算し、一番低い安定な距離を探します。
 #
-# </details>
-
-# %% [markdown]
-# 穴埋め：エネルギーが一番低い距離を取り出します。`energies.index(x)` は、`x` がリストの何番目にあるかを返します。
+# 試してみよう：`distances` に `0.4` や `3.0` を足して、近すぎるときの反発と遠くの平坦さを見てみましょう。
 
 # %%
-best = distances[energies.index(【min(energies)】)]
-print(f"安定な結合距離: {best} Å　実験値: 0.741 Å")
+distances = [0.5, 0.6, 0.7, 0.74, 0.8, 0.9, 1.0, 1.2, 1.5, 2.0]
+plot_h2_curve(distances)
 
 # %% [markdown]
-# <details><summary>答え</summary>
+# ## 実習3　SCF が収束する様子を見る
 #
-# `min(energies)` です。一番低いエネルギーの位置を探し、同じ位置の距離を取り出しています。
-#
-# </details>
-
-# %% [markdown]
-# ## 実習2　SCF の繰り返しを見る
-#
-# 水の軌道を、大ざっぱな初期の形から SCF で直していきます。`callback` に渡した関数は、反復のたびに呼ばれます。
-#
-# 穴埋め：反復の回数は、記録したエネルギーの個数と同じです。リストの長さを返す関数を使います。
+# 水の軌道を、大ざっぱな初期の形から SCF の繰り返しで整えていきます。最初の数回で大きく下がり、やがて変化がなくなります。
 
 # %%
-water = gto.M(atom="O 0 0 0.117; H 0 0.757 -0.469; H 0 -0.757 -0.469", basis="def2-svp", verbose=0)
-mf = scf.RHF(water)
-mf.init_guess = "hcore"  # 大ざっぱな初期の軌道から始める
-history = []
-mf.callback = lambda env: history.append(env["e_tot"])
-mf.kernel()
-
-for i, e in enumerate(history, 1):
-    print(f"{i:2d} 回目: {e:.6f} Hartree")
-print(f"{【len(history)】} 回で収束しました")
+water = run_water_scf()
 
 # %% [markdown]
-# <details><summary>答え</summary>
+# ## 実習4　水の分子軌道を 3D で見る
 #
-# `len(history)` です。最初の数回は大きく変わり、最後は小数点以下6桁まで同じ値になります。
+# 水の電子10個は、エネルギーの低い軌道 0〜4 に2個ずつ入ります。マウスで回してみましょう。
 #
-# </details>
-
-# %% [markdown]
-# ## 実習3　電子が入った軌道を見る
-#
-# 水の電子10個は、エネルギーの低い軌道から2個ずつ入ります。
+# 試してみよう：`orbital = 0` に変えると、酸素の 1s 軌道がほぼそのまま残った内殻の軌道が見えます。`1`〜`3` も見てみましょう。
 
 # %%
-for i, (e, occ) in enumerate(zip(mf.mo_energy, mf.mo_occ)):
-    if occ > 0:
-        print(f"軌道 {i}: {e * HARTREE_EV:8.1f} eV　電子 {int(occ)} 個")
+orbital = 4  # 0: 酸素の 1s 〜 4: HOMO
+show_water_orbital(water, orbital)
 
 # %% [markdown]
-# 一番エネルギーが低い軌道 0 を表示します。マウスで回してみましょう。
-
-# %%
-show_orbital(water, mf.mo_coeff[:, 0], iso=0.1)
-
-# %% [markdown]
-# 軌道 0 は、酸素原子の上に小さな球として現れます。これは酸素の 1s 軌道がほぼそのまま残った内殻の軌道で、結合にはほとんど関わりません。
-#
 # ## 確認問題
 #
 # 1. Born–Oppenheimer 近似では、何を止めて、何を計算していますか。

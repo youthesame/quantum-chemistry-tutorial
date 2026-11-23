@@ -9,11 +9,11 @@
 # ---
 
 # %% [markdown]
-# # 第2章 実習　基底関数を自分で変えてみる
+# # 第2章 実習　基底関数を変えてみる
 #
-# 上から順に `Shift + Enter` で実行します。
+# 上から順に `Shift + Enter` で実行します。どのセルもそのまま動きます。
 #
-# コードの中の `___` は穴埋めです。埋めてから実行してください。分からないときは、すぐ下の「答え」を開きます。
+# まずは実行して結果を見てから、基底関数の名前を書き換えて違いを確かめてみましょう。
 
 # %% cellView="form"
 # @title 準備　実行するだけでよい。Colab では最初の1回に30秒ほどかかる
@@ -24,165 +24,158 @@ if "google.colab" in sys.modules:
 import io, time
 from contextlib import redirect_stderr
 import numpy as np
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 import py3Dmol
 from pyscf import gto, dft
 from pyscf.tools import cubegen
 from pyscf.geomopt.geometric_solver import optimize
+
+HARTREE_KCAL = 627.51
+HARTREE_EV = 27.2114
+WATER = "O 0 0 0.117; H 0 0.757 -0.469; H 0 -0.757 -0.469"
+POS, NEG, ACCENT = "#eb6834", "#2a78d6", "#13a06c"
 
 
 def show_orbital(mol, mo, iso=0.05):
     """分子軌道を3Dで表示する。橙は波動関数が正、青は負の領域。"""
     cubegen.orbital(mol, "orbital.cube", mo, nx=60, ny=60, nz=60)
     text = open("orbital.cube").read()
-    view = py3Dmol.view(width=480, height=360)
+    view = py3Dmol.view(width=440, height=300)
     view.addModel(text, "cube")
     view.setStyle({"stick": {"radius": 0.12}, "sphere": {"scale": 0.25}})
-    view.addVolumetricData(text, "cube", {"isoval": iso, "color": "#eb6834", "opacity": 0.85})
-    view.addVolumetricData(text, "cube", {"isoval": -iso, "color": "#2a78d6", "opacity": 0.85})
+    view.addVolumetricData(text, "cube", {"isoval": iso, "color": POS, "opacity": 0.85})
+    view.addVolumetricData(text, "cube", {"isoval": -iso, "color": NEG, "opacity": 0.85})
     view.zoomTo()
     view.show()
 
 
-def bond_angle(mol, i, j, k):
-    """原子 i-j-k のなす角度を度で返す。"""
+def show_basis_summary(mol):
+    """酸素と水素に割り当てられた基底関数の内訳を表示する。"""
+    labels = mol.ao_labels()
+    n_o = sum("O" in lb for lb in labels)
+    n_h = (mol.nao - n_o) // 2
+    print(f"合計 {mol.nao} 個：酸素 {n_o} 個、水素 {n_h} 個 × 2")
+    print("酸素の関数:", ", ".join(lb.split()[-1] for lb in labels if "O" in lb))
+    print("水素の関数:", ", ".join(lb.split()[-1] for lb in labels if lb.startswith("1 H")))
+
+
+def show_homo_lumo(mol, mf):
+    """HOMO と LUMO のエネルギーと3Dの形を順に並べて表示する。"""
+    homo = mol.nelectron // 2 - 1
+    lumo = homo + 1
+    print(f"HOMO: {mf.mo_energy[homo] * HARTREE_EV:.2f} eV　酸素の非共有電子対")
+    show_orbital(mol, mf.mo_coeff[:, homo])
+    print(f"LUMO: {mf.mo_energy[lumo] * HARTREE_EV:.2f} eV　O–H の反結合性軌道")
+    show_orbital(mol, mf.mo_coeff[:, lumo])
+
+
+def _bond_angle(mol, i, j, k):
     x = mol.atom_coords(unit="Angstrom")
     a, b = x[i] - x[j], x[k] - x[j]
-    return np.degrees(np.arccos(a @ b / np.linalg.norm(a) / np.linalg.norm(b)))
+    return float(np.degrees(np.arccos(a @ b / np.linalg.norm(a) / np.linalg.norm(b))))
+
+
+def plot_water_angles():
+    """分極関数の有無で水の最適結合角を計算し、実験値と比べる。"""
+    def opt_angle(basis):
+        mol = gto.M(atom="O 0 0 0; H 0 0.76 0.59; H 0 -0.76 0.59", basis=basis, verbose=0)
+        with redirect_stderr(io.StringIO()):
+            mol_eq = optimize(dft.RKS(mol, xc="b3lyp"))
+        return _bond_angle(mol_eq, 1, 0, 2)
+
+    max_l = {"H": 0, "O": 1}
+    nopol = {el: [s for s in gto.basis.load("def2-svp", el) if s[0] <= lmax] for el, lmax in max_l.items()}
+    a_sv = opt_angle(nopol)
+    a_svp = opt_angle("def2-svp")
+    a_exp = 104.5
+
+    names = ["分極関数なし def2-SV", "分極関数あり def2-SVP", "実験値"]
+    vals = [a_sv, a_svp, a_exp]
+    colors = ["#9a9994", POS, "#17171a"]
+    fig = go.Figure(go.Bar(y=names, x=vals, orientation="h", marker_color=colors,
+                           text=[f"{v:.1f}°" for v in vals], textposition="outside"))
+    fig.update_layout(template="simple_white", height=250, margin=dict(l=160, r=50, t=40, b=40),
+                      title="分極関数の有無による水の結合角", xaxis=dict(range=[95, 114], title="結合角 / °"))
+    fig.show()
+
+
+def compare_hcn_hnc(bases):
+    """HCN と HNC のエネルギー差と計算時間を基底関数ごとに比べる。"""
+    mols = {
+        "HCN": "H 0 0 -1.066; C 0 0 0; N 0 0 1.153",
+        "HNC": "H 0 0 -0.995; N 0 0 0; C 0 0 1.169",
+    }
+    naos, secs, diffs = [], [], []
+    for basis in bases:
+        t0 = time.perf_counter()
+        e = {}
+        for name, atom in mols.items():
+            mol = gto.M(atom=atom, basis=basis, verbose=0)
+            e[name] = dft.RKS(mol, xc="b3lyp").kernel()
+        dt = time.perf_counter() - t0
+        diff = (e["HNC"] - e["HCN"]) * HARTREE_KCAL
+        naos.append(mol.nao)
+        secs.append(dt)
+        diffs.append(diff)
+        print(f"{basis:10s}: 基底関数 {mol.nao:3d} 個、時間 {dt:4.1f} 秒、差 {diff:.1f} kcal/mol")
+
+    fig = make_subplots(rows=1, cols=2, subplot_titles=["計算時間 / 秒", "HNC − HCN のエネルギー差 / kcal/mol"])
+    fig.add_trace(go.Bar(x=bases, y=secs, marker_color=POS, text=[f"{s:.1f}s" for s in secs], textposition="outside"), row=1, col=1)
+    fig.add_trace(go.Bar(x=bases, y=diffs, marker_color=NEG, text=[f"{d:.1f}" for d in diffs], textposition="outside"), row=1, col=2)
+    fig.add_hline(y=15.0, line_dash="dash", line_color="#17171a", annotation_text="実験 約 15", row=1, col=2)
+    fig.update_yaxes(range=[0, max(secs) * 1.25], row=1, col=1)
+    fig.update_yaxes(range=[0, max(diffs + [18]) * 1.2], row=1, col=2)
+    fig.update_layout(template="simple_white", height=320, margin=dict(l=45, r=20, t=50, b=40), showlegend=False)
+    fig.show()
 
 
 print("準備完了")
 
 # %% [markdown]
-# ## 実習1　水分子を計算する
+# ## 実習1　水分子の基底関数を変えてみる
 #
-# 指定するのは、原子の位置、基底関数、汎関数の3つだけです。
+# まずは素の PySCF で水分子を計算し、基底関数の内訳を見てみます。
 #
-# 穴埋め：HTML 教材で見た基底関数 def2-SVP を指定します。名前は小文字の文字列で書きます。
+# 試してみよう：`basis` を `"sto-3g"` や `"def2-tzvp"` に変えて、関数の数とエネルギーの変化を見てみましょう。
 
 # %%
-mol = gto.M(
-    atom="O 0 0 0.117; H 0 0.757 -0.469; H 0 -0.757 -0.469",  # 原子の位置。単位はÅ
-    basis=【"def2-svp"】,                                        # 基底関数
-    verbose=0,
-)
-mf = dft.RKS(mol, xc="b3lyp")                                # 汎関数はB3LYP
-energy = mf.kernel()
+basis = "def2-svp"  # ← "sto-3g" や "def2-tzvp" に変えてみよう
 
-print(f"エネルギー: {energy:.6f} Hartree")
-print(f"基底関数の数: {mol.nao} 個")
+mol = gto.M(atom=WATER, basis=basis, verbose=0)
+mf = dft.RKS(mol, xc="b3lyp").run()
+print(f"{basis}: エネルギー {mf.e_tot:.6f} Hartree")
+show_basis_summary(mol)
 
 # %% [markdown]
-# <details><summary>答え</summary>
+# 酸素の `2px` と `3px` は split valence で分けた縮んだ関数と広がった関数です。酸素の `3d` と水素の `2p` が分極関数です。
 #
-# `basis="def2-svp"`
+# ## 実習2　HOMO と LUMO を 3D で見る
 #
-# </details>
-
-# %% [markdown]
-# 24個の基底関数の内訳です。
-#
-# - `O 2px` と `O 3px`：split valence で分けた、縮んだ関数と広がった関数。3 は2つ目という番号で、3p 軌道ではない
-# - 酸素の `3d` と水素の `2p`：分極関数
+# 上で計算した水の HOMO と LUMO を表示します。マウスで回して、LUMO に節が増えている様子を確かめましょう。
 
 # %%
-for label in mol.ao_labels():
-    print(label)
+show_homo_lumo(mol, mf)
 
 # %% [markdown]
-# 穴埋め：一覧から、酸素の基底関数の数を数えます。`label` に `"O"` が含まれていたら、`n_O` を1増やします。
+# ## 実習3　分極関数を抜くと、水の結合角はどうずれるか
+#
+# 実験の結合角は 104.5° です。分極関数を抜いた `def2-SV` と、入れた `def2-SVP` を比べます。
 
 # %%
-n_O = 0
-for label in mol.ao_labels():
-    if "O" in label:
-        n_O = 【n_O + 1】
-print(f"酸素の基底関数: {n_O} 個")
-print(f"水素1個あたりの基底関数: {(mol.nao - n_O) // 2} 個")
+plot_water_angles()
 
 # %% [markdown]
-# <details><summary>答え</summary>
+# ## 実習4　基底関数を増やすと、計算時間とエネルギー差はどう変わるか
 #
-# `n_O = n_O + 1` です。`n_O += 1` と書いても同じです。酸素は14個、水素は5個ずつで、合計24個になります。
-#
-# </details>
-
-# %% [markdown]
-# ## 実習2　分子軌道を見る
-#
-# `mf.mo_coeff` には、HTML 教材の場面1で見た係数 c が入っています。
+# HCN と異性体 HNC のエネルギー差を、SVP・TZVP・QZVP と大きくしながら比べます。計算時間は急に増えるのに、エネルギーの差はほとんど変わりません。
 
 # %%
-homo = mol.nelectron // 2 - 1
-print(f"HOMO のエネルギー: {mf.mo_energy[homo] * 27.2114:.2f} eV")
-show_orbital(mol, mf.mo_coeff[:, homo])
+compare_hcn_hnc(["def2-svp", "def2-tzvp", "def2-qzvp"])
 
 # %% [markdown]
-# HOMO は酸素の非共有電子対で、分子面に垂直な p 軌道の形です。マウスで回してみましょう。
-#
-# 穴埋め：LUMO は HOMO の1つ上の軌道です。LUMO の番号を `homo` を使って書きます。
-
-# %%
-lumo = 【homo + 1】
-print(f"LUMO のエネルギー: {mf.mo_energy[lumo] * 27.2114:.2f} eV")
-show_orbital(mol, mf.mo_coeff[:, lumo])
-
-# %% [markdown]
-# <details><summary>答え</summary>
-#
-# `lumo = homo + 1` です。LUMO は O–H 結合の反結合性軌道で、節があります。
-#
-# </details>
-
-# %% [markdown]
-# ## 実習3　分極関数を抜く
-#
-# 実験の結合角は 104.5° です。分極関数を抜くと、角度は大きくなるでしょうか、小さくなるでしょうか。予想してから実行しましょう。
-
-# %%
-def without_polarization(basis):
-    """各元素から分極関数を取り除いた基底関数を作る。"""
-    max_l = {"H": 0, "O": 1}  # 残す関数の角運動量の上限。0がs、1がp、2がd
-    return {el: [shell for shell in gto.basis.load(basis, el) if shell[0] <= lmax] for el, lmax in max_l.items()}
-
-
-def optimized_angle(basis):
-    mol = gto.M(atom="O 0 0 0; H 0 0.76 0.59; H 0 -0.76 0.59", basis=basis, verbose=0)
-    with redirect_stderr(io.StringIO()):  # 構造最適化の途中経過のログを隠す
-        mol_eq = optimize(dft.RKS(mol, xc="b3lyp"))
-    return bond_angle(mol_eq, 1, 0, 2)
-
-
-print(f"分極関数なし (def2-SV): {optimized_angle(without_polarization('def2-svp')):.1f}°")
-print(f"def2-SVP              : {optimized_angle('def2-svp'):.1f}°")
-print("実験値                : 104.5°")
-
-# %% [markdown]
-# ## 実習4　基底関数を増やすと、何が変わって何が変わらないか
-#
-# HCN と異性体 HNC のエネルギー差を、基底関数を大きくしながら計算します。実験では HNC のエネルギーが約 15 kcal/mol 高いです。
-
-# %%
-HARTREE_KCAL = 627.51
-molecules = {
-    "HCN": "H 0 0 -1.066; C 0 0 0; N 0 0 1.153",
-    "HNC": "H 0 0 -0.995; N 0 0 0; C 0 0 1.169",
-}
-
-for basis in ["def2-svp", "def2-tzvp", "def2-qzvp"]:
-    t0 = time.perf_counter()
-    e = {}
-    for name, atom in molecules.items():
-        mol = gto.M(atom=atom, basis=basis, verbose=0)
-        e[name] = dft.RKS(mol, xc="b3lyp").kernel()
-    diff = (e["HNC"] - e["HCN"]) * HARTREE_KCAL
-    print(f"{basis}: 基底関数 {mol.nao} 個, 時間 {time.perf_counter() - t0:.1f} 秒")
-    print(f"    E(HCN) = {e['HCN']:.6f} Hartree,  E(HNC) = {e['HNC']:.6f} Hartree,  差 = {diff:.1f} kcal/mol")
-
-# %% [markdown]
-# 個々のエネルギーは 70 kcal/mol 以上動くのに、差はほとんど変わりません。同じ基底関数なら、誤差が両方に同じように入って打ち消し合うからです。
-#
 # ## 確認問題
 #
 # 1. def2-SVP の SV と P は、それぞれどんな関数ですか。
-# 2. 実習3で、角度が実験からずれたのはなぜですか。
+# 2. 実習3で、分極関数を抜くと結合角が実験からずれたのはなぜですか。
 # 3. 実習4で、エネルギー差が基底関数にあまり左右されなかったのはなぜですか。

@@ -11,9 +11,9 @@
 # %% [markdown]
 # # 第4章 実習　構造最適化と振動数の計算
 #
-# 上から順に `Shift + Enter` で実行します。
+# 上から順に `Shift + Enter` で実行します。どのセルもそのまま動きます。
 #
-# コードの中の `___` は穴埋めです。埋めてから実行してください。分からないときは、すぐ下の「答え」を開きます。
+# まずは実行して結果を見てから、出発の角度や振動の番号を書き換えてもう一度動かしてみましょう。
 
 # %% cellView="form"
 # @title 準備　実行するだけでよい。Colab では最初の1回に30秒ほどかかる
@@ -24,12 +24,21 @@ if "google.colab" in sys.modules:
 import io
 from contextlib import redirect_stderr
 import numpy as np
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 import py3Dmol
 from pyscf import gto, dft
 from pyscf.geomopt.geometric_solver import optimize
 from pyscf.hessian import thermo
 
 HARTREE_KCAL = 627.51
+POS, NEG, ACCENT = "#eb6834", "#2a78d6", "#13a06c"
+
+
+def _angle(m, i, j, k):
+    x = m.atom_coords(unit="Angstrom")
+    a, b = x[i] - x[j], x[k] - x[j]
+    return float(np.degrees(np.arccos(a @ b / np.linalg.norm(a) / np.linalg.norm(b))))
 
 
 def show_vibration(mol, mode, amplitude=1.0):
@@ -46,12 +55,53 @@ def show_vibration(mol, mode, amplitude=1.0):
     view.show()
 
 
-def frequencies(mol):
-    """振動数を cm⁻¹ で返す。虚数の振動数は負の数で表す。"""
+def optimize_water(start_angle=150, start_r=1.14):
+    """指定した角度から水分子を構造最適化し、エネルギーと角度の変化を描く。"""
+    half = np.radians(start_angle / 2)
+    y, z = start_r * np.sin(half), start_r * np.cos(half)
+    start = gto.M(atom=f"O 0 0 0; H 0 {y:.4f} {z:.4f}; H 0 {-y:.4f} {z:.4f}", basis="def2-svp", verbose=0)
+
+    steps = []
+    with redirect_stderr(io.StringIO()):
+        water = optimize(dft.RKS(start, xc="b3lyp"), callback=lambda env: steps.append((env["energy"], _angle(env["mol"], 1, 0, 2))))
+
+    xs = list(range(1, len(steps) + 1))
+    rel = [(e - steps[-1][0]) * HARTREE_KCAL for e, _ in steps]
+    angs = [a for _, a in steps]
+    print(f"{len(steps)} 歩で谷底に到着：最終の角度 {angs[-1]:.1f}°")
+
+    fig = make_subplots(rows=1, cols=2, subplot_titles=["相対エネルギー / kcal/mol", "H–O–H の角度 / °"])
+    fig.add_trace(go.Scatter(x=xs, y=rel, mode="lines+markers", line=dict(color=POS, width=3), marker=dict(size=8)), row=1, col=1)
+    fig.add_trace(go.Scatter(x=xs, y=angs, mode="lines+markers", line=dict(color=NEG, width=3), marker=dict(size=8)), row=1, col=2)
+    fig.update_xaxes(title_text="歩数", dtick=1)
+    fig.update_layout(template="simple_white", height=300, margin=dict(l=50, r=20, t=45, b=45), showlegend=False)
+    fig.show()
+    return water
+
+
+def calc_vibrations(mol, compare_exp=True):
+    """振動数を計算し、虚数の振動数の個数と一覧を表示する。"""
     mf = dft.RKS(mol, xc="b3lyp").run()
     res = thermo.harmonic_analysis(mol, mf.Hessian().kernel())
-    freq = [f.real if abs(f.imag) < 1e-6 else -f.imag for f in np.atleast_1d(res["freq_wavenumber"])]
-    return np.array(freq), res["norm_mode"]
+    freq = np.array([f.real if abs(f.imag) < 1e-6 else -f.imag for f in np.atleast_1d(res["freq_wavenumber"])])
+    modes = res["norm_mode"]
+    n_imag = int(np.sum(freq < 0))
+
+    if compare_exp and len(freq) == 3:
+        for i, (name, f, exp) in enumerate(zip(["変角", "対称伸縮", "逆対称伸縮"], freq, [1595, 3657, 3756])):
+            print(f"mode {i} {name:4s}: 計算 {f:6.0f} cm⁻¹　× 0.96 = {f * 0.96:6.0f} cm⁻¹　実験 {exp} cm⁻¹")
+    else:
+        labels = [f"{-f:.0f}i cm⁻¹" if f < 0 else f"{f:.0f} cm⁻¹" for f in freq]
+        print("振動数:", ", ".join(labels))
+    print(f"虚数の振動数: {n_imag} 個 → {'谷底です' if n_imag == 0 else '谷底ではありません'}")
+    return freq, modes
+
+
+def check_linear_water():
+    """H–O–H を 180° にした水の振動数を計算し、虚数モードをアニメーション表示する。"""
+    linear = gto.M(atom="O 0 0 0; H 0 0 0.967; H 0 0 -0.967", basis="def2-svp", verbose=0)
+    freq, modes = calc_vibrations(linear, compare_exp=False)
+    show_vibration(linear, modes[0])
 
 
 print("準備完了")
@@ -59,77 +109,40 @@ print("準備完了")
 # %% [markdown]
 # ## 実習1　ゆがんだ水を最適化する
 #
-# H–O–H を 150° に開き、O–H を 1.14 Å に伸ばした水から始めます。`callback` に渡した関数は、1歩進むごとに呼ばれます。
+# H–O–H を 150° に開いたゆがんだ水から出発し、坂を下って谷底へたどり着く様子を見ます。
 #
-# 穴埋め：1歩ごとの構造 `m` から、H–O–H の角度を求めます。原子の番号は O が 0、H が 1 と 2 です。
+# 試してみよう：`start_angle` を `80` や `120` に変えても、同じ 103° 付近の谷底に着くことを確かめましょう。
 
 # %%
-def angle(m, i, j, k):
-    """原子 i–j–k のなす角度を度で返す。"""
-    x = m.atom_coords(unit="Angstrom")
-    a, b = x[i] - x[j], x[k] - x[j]
-    return np.degrees(np.arccos(a @ b / np.linalg.norm(a) / np.linalg.norm(b)))
-
-
-steps = []
-def record(env):
-    steps.append((env["energy"], angle(env["mol"], 【1, 0, 2】)))
-
-
-start = gto.M(atom="O 0 0 0; H 0 1.098 0.297; H 0 -1.098 0.297", basis="def2-svp", verbose=0)
-with redirect_stderr(io.StringIO()):  # 途中経過のログを隠す
-    water = optimize(dft.RKS(start, xc="b3lyp"), callback=record)
-
-for n, (e, a) in enumerate(steps, 1):
-    print(f"{n} 歩目: 角度 {a:6.1f}°　エネルギー {(e - steps[-1][0]) * HARTREE_KCAL:+7.2f} kcal/mol")
-
-# %% [markdown]
-# <details><summary>答え</summary>
-#
-# `1, 0, 2` です。真ん中に頂点の原子、つまり酸素の番号 0 を置きます。数歩で 103° 付近に落ち着き、エネルギーの変化も 0 に近づきます。
-#
-# </details>
+water = optimize_water(start_angle=150)
 
 # %% [markdown]
 # ## 実習2　振動数を計算して、谷底かどうかを確かめる
 #
-# 最適化した水の振動数を計算します。B3LYP の振動数は実験より少し高く出るので、0.96 を掛けて実験と比べます。
-#
-# 穴埋め：虚数の振動数は負の数で表しています。負の数がいくつあるかを数えます。
+# 最適化した水の振動数を計算します。B3LYP の振動数は実験より少し高く出るので、0.96 を掛けて比べます。
 
 # %%
-freq, modes = frequencies(water)
-for f, exp in zip(freq, [1595, 3657, 3756]):
-    print(f"計算 {f:6.0f} cm⁻¹　× 0.96 = {f * 0.96:6.0f} cm⁻¹　実験 {exp} cm⁻¹")
-n_imag = sum(1 for f in freq if 【f < 0】)
-print(f"虚数の振動数: {n_imag} 個")
+freq, modes = calc_vibrations(water)
 
 # %% [markdown]
-# <details><summary>答え</summary>
+# 水の振動をアニメーションで見てみましょう。
 #
-# `f < 0` です。虚数の振動数が 0 個なので、最適化した構造は谷底です。
-#
-# </details>
-
-# %% [markdown]
-# 一番低い振動数の振動を、アニメーションで見てみましょう。`modes[0]` を `modes[1]` や `modes[2]` に変えると、ほかの振動も見られます。
+# 試してみよう：`mode` を `1` や `2` に変えると、対称伸縮・逆対称伸縮も見られます。
 
 # %%
-show_vibration(water, modes[0])
+mode = 0  # 0: 変角、1: 対称伸縮、2: 逆対称伸縮
+show_vibration(water, modes[mode])
 
 # %% [markdown]
-# ## 実習3　まっすぐな水の振動数
+# ## 実習3　まっすぐな水では虚数の振動数が出る
 #
-# H–O–H を 180° にした水は、谷底ではありません。振動数を計算して確かめます。
+# H–O–H を 180° にした水は谷底ではなく峠です。振動数を計算すると虚数が出て、その向きに折れ曲がるアニメーションが見えます。
 
 # %%
-linear = gto.M(atom="O 0 0 0; H 0 0 0.967; H 0 0 -0.967", basis="def2-svp", verbose=0)
-freq, modes = frequencies(linear)
-print("振動数:", [f"{f:.0f}" for f in freq])
-show_vibration(linear, modes[0])
+check_linear_water()
 
 # %% [markdown]
-# 負の数、つまり虚数の振動数が出ました。アニメーションの向きに動かすと、エネルギーが下がります。まっすぐな水には折れ曲がる方向が2つあるので、虚数の振動数も2つ出ます。
+# まっすぐな水には折れ曲がる方向が2つあるので、虚数の振動数も2つ出ます。
 #
 # ## 確認問題
 #
