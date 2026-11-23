@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>参考文献・出典 — 量子化学計算 入門</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css?v=8">
+<style>
+  .ref-list { list-style: none; padding: 0; margin: 16px 0 0; }
+  .ref-list li { border-top: 1px solid var(--line); padding: 14px 0; font-size: 15px; line-height: 1.75; }
+  .ref-list li:first-child { border-top: 0; }
+  .ref-list b { display: block; font-size: 15px; color: var(--ink); margin-bottom: 2px; }
+  .ref-list span { color: var(--ink2); }
+</style>
+</head>
+<body>
+
+<section>
+  <div class="kicker">参考文献・出典</div>
+  <h1>この教材で参考にした資料と原論文</h1>
+  <p class="lead">各章の構成やベンチマーク数値、汎関数の解説で参照した資料と原論文をまとめています。</p>
+</section>
+
+<section>
+  <div class="kicker">講義資料・教科書</div>
+  <h2>全体・DFT の基礎</h2>
+  <ul class="ref-list">
+    <li>
+      <b>DFT 講習会 第1回・第2回</b>
+      <span>dc1394、「DFT 講習会 第1回：密度汎関数理論の基礎」「DFT 講習会 第2回：Kohn–Sham 法と種々の交換相関汎関数」、2026年。第3章の電子密度、ヤコブのはしご、範囲分離、分散力の構成と整理で参考にしました。</span>
+    </li>
+    <li>
+      <b>Hartree–Fock 法と量子化学の標準的教科書</b>
+      <span>A. Szabo, N. S. Ostlund, <i>Modern Quantum Chemistry</i>, Dover, 1996.</span>
+    </li>
+    <li>
+      <b>密度汎関数理論の教科書・入門書</b>
+      <span>R. G. Parr, W. Yang, <i>Density-Functional Theory of Atoms and Molecules</i>, Oxford University Press, 1989 ／ W. Koch, M. C. Holthausen, <i>A Chemist's Guide to Density Functional Theory</i>, 2nd ed., Wiley-VCH, 2001 ／ 常田貴夫『密度汎関数法の基礎』、講談社、2012年.</span>
+    </li>
+  </ul>
+</section>
+
+<section>
+  <div class="kicker">第3章　汎関数</div>
+  <h2>DFT・ヤコブのはしご・ベンチマーク・主要汎関数</h2>
+  <ul class="ref-list">
+    <li>
+      <b>Hohenberg–Kohn 定理・Kohn–Sham 法・カスプ条件</b>
+      <span>P. Hohenberg, W. Kohn, <i>Phys. Rev.</i> <b>136</b>, B864 (1964); W. Kohn, L. J. Sham, <i>Phys. Rev.</i> <b>140</b>, A1133 (1965); T. Kato, <i>Commun. Pure Appl. Math.</i> <b>10</b>, 151 (1957).</span>
+    </li>
+    <li>
+      <b>ヤコブのはしご</b>
+      <span>J. P. Perdew, K. Schmidt, <i>AIP Conf. Proc.</i> <b>577</b>, 1 (2001).</span>
+    </li>
+    <li>
+      <b>GMTKN55 ベンチマーク：第3章のはしご・分散補正比較の数値</b>
+      <span>BLYP・B3LYP・PBE0・ωB97X-V・ωB97M-V: L. Goerigk et al., <i>Phys. Chem. Chem. Phys.</i> <b>19</b>, 32184 (2017); DSD-PBEP86-D3(BJ): G. Santra, N. Sylvetsky, J. M. L. Martin, <i>J. Phys. Chem. A</i> <b>123</b>, 5129 (2019); LDA・PBE-D3・SCAN-D3: J. M. L. Martin, G. Santra, <i>Isr. J. Chem.</i> <b>60</b>, 787 (2020); HF: E. Semidalas, J. M. L. Martin, <i>J. Chem. Theory Comput.</i> <b>16</b>, 4238 (2020).</span>
+    </li>
+    <li>
+      <b>GGA・meta-GGA・混成汎関数</b>
+      <span>PBE: J. P. Perdew, K. Burke, M. Ernzerhof, <i>Phys. Rev. Lett.</i> <b>77</b>, 3865 (1996); B3LYP: A. D. Becke, <i>J. Chem. Phys.</i> <b>98</b>, 5648 (1993) &amp; P. J. Stephens et al., <i>J. Phys. Chem.</i> <b>98</b>, 11623 (1994); PBE0: C. Adamo, V. Barone, <i>J. Chem. Phys.</i> <b>110</b>, 6158 (1999); SCAN・r²SCAN: J. Sun et al., <i>Phys. Rev. Lett.</i> <b>115</b>, 036402 (2015) &amp; J. W. Furness et al., <i>J. Phys. Chem. Lett.</i> <b>11</b>, 8208 (2020).</span>
+    </li>
+    <li>
+      <b>範囲分離ハイブリッドと分散力補正</b>
+      <span>LC 法: H. Iikura et al., <i>J. Chem. Phys.</i> <b>115</b>, 3540 (2001); CAM-B3LYP: T. Yanai, D. P. Tew, N. C. Handy, <i>Chem. Phys. Lett.</i> <b>393</b>, 51 (2004); ωB97X-V・ωB97M-V: N. Mardirossian, M. Head-Gordon, <i>Phys. Chem. Chem. Phys.</i> <b>16</b>, 9904 (2014) &amp; <i>J. Chem. Phys.</i> <b>144</b>, 214110 (2016); HSE06: J. Heyd, G. E. Scuseria, M. Ernzerhof, <i>J. Chem. Phys.</i> <b>118</b>, 8207 (2003); D3(BJ)・D4: S. Grimme et al., <i>J. Comput. Chem.</i> <b>32</b>, 1456 (2011) &amp; E. Caldeweyher et al., <i>J. Chem. Phys.</i> <b>150</b>, 154122 (2019).</span>
+    </li>
+  </ul>
+</section>
+
+<section>
+  <div class="kicker">その他の章・計算ソフトウェア</div>
+  <h2>基底関数・TDDFT・PySCF</h2>
+  <ul class="ref-list">
+    <li>
+      <b>第2章　def2 基底関数系</b>
+      <span>F. Weigend, R. Ahlrichs, <i>Phys. Chem. Chem. Phys.</i> <b>7</b>, 3297 (2005).</span>
+    </li>
+    <li>
+      <b>第5章　時間依存 DFT</b>
+      <span>E. Runge, E. K. U. Gross, <i>Phys. Rev. Lett.</i> <b>52</b>, 997 (1984); A. Dreuw, M. Head-Gordon, <i>J. Am. Chem. Soc.</i> <b>126</b>, 4007 (2004).</span>
+    </li>
+    <li>
+      <b>実習・図データ作成に用いたソフトウェア</b>
+      <span>PySCF: Q. Sun et al., <i>J. Chem. Phys.</i> <b>153</b>, 024109 (2020); 3Dmol.js: N. Rego, D. Koes, <i>Bioinformatics</i> <b>31</b>, 1322 (2015).</span>
+    </li>
+  </ul>
+</section>
+
+<nav class="pager">
+  <span></span>
+  <a class="home" href="index.html">目次へ戻る</a>
+  <span></span>
+</nav>
+</body>
+</html>

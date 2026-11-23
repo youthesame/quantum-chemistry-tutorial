@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="style.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/3dmol@2/build/3Dmol-min.js"></script>
-<script src="common.js?v=5"></script>
+<script src="common.js?v=6"></script>
 <script src="ch1_data.js?v=2"></script>
 <style>
   .scf-steps { list-style: none; counter-reset: st; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -51,7 +51,7 @@
 </section>
 
 <section>
-  <div class="kicker">2　Born–Oppenheimer近似</div>
+  <div class="kicker">2　Born–Oppenheimer 近似</div>
   <h2>原子核を止めて、電子のシュレディンガー方程式だけを解く</h2>
   <div class="row">
     <div>
@@ -100,8 +100,8 @@
     </ol>
   </div>
   <div class="tradeoff">
-    <div><b aria-label="扱う"></b>1個の電子は、ほかの電子からの反発を平均として受ける。この方法を Hartree–Fock 法と呼ぶ</div>
-    <div><b aria-label="扱わない"></b>電子同士がその瞬間ごとに避け合う動きは無視する。この動きを電子相関と呼ぶ</div>
+    <div><b aria-label="扱う"></b>1個の電子は、ほかの電子からの反発を平均として受ける。同じスピンの電子同士が避け合う効果も入る。この方法を Hartree–Fock 法、略して HF 法と呼ぶ</div>
+    <div><b aria-label="扱わない"></b>スピンによらず、電子同士がその瞬間ごとに避け合う動きは無視する。この動きを電子相関と呼ぶ</div>
     <div><b aria-label="影響"></b>結合エネルギーなどがずれる。第3章の汎関数で補う</div>
   </div>
 </section>

@@ -16,7 +16,7 @@
 # コードの中の `___` は穴埋めです。埋めてから実行してください。分からないときは、すぐ下の「答え」を開きます。
 
 # %% cellView="form"
-# @title 準備　実行するだけでよい。Colabでは最初の1回に30秒ほどかかる
+# @title 準備　実行するだけでよい。Colab では最初の1回に30秒ほどかかる
 import sys, subprocess
 if "google.colab" in sys.modules:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyscf", "py3Dmol"], check=True)
@@ -57,7 +57,7 @@ show_density(mol, mf.make_rdm1(), iso=0.03)
 # %% [markdown]
 # ## 実習2　汎関数ごとに、結合の強さを比べる
 #
-# 水を O と H 2個にばらばらにするのに必要なエネルギー、原子化エネルギーを計算します。酸素原子は不対電子が2個、水素原子は1個なので、`spin` で指定します。
+# 水を酸素原子1個と水素原子2個にばらばらにするのに必要なエネルギー、原子化エネルギーを計算します。酸素原子は不対電子が2個、水素原子は1個なので、`spin` で指定します。
 #
 # 穴埋め：原子化エネルギーは、ばらばらの原子のエネルギーの合計から、水のエネルギーを引いた値です。
 
@@ -71,7 +71,7 @@ def energy(atom, spin, xc):
     return mf.kernel()
 
 
-for xc in ["hf", "svwn", "pbe", "b3lyp"]:
+for xc in ["hf", "svwn", "pbe", "r2scan", "b3lyp"]:
     e_O = energy("O 0 0 0", 2, xc)
     e_H = energy("H 0 0 0", 1, xc)
     e_water = energy(WATER, 0, xc)
@@ -82,7 +82,7 @@ print("実験値: 233 kcal/mol")
 # %% [markdown]
 # <details><summary>答え</summary>
 #
-# `e_O + 2 * e_H - e_water` です。水素原子は2個あるので、`e_H` を2倍します。`svwn` は LDA の汎関数の名前です。
+# `e_O + 2 * e_H - e_water` です。水素原子は2個あるので、`e_H` を2倍します。`svwn` は1段目の LDA、`r2scan` は3段目のメタGGA の汎関数です。
 #
 # </details>
 

@@ -9,27 +9,58 @@
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="style.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/3dmol@2/build/3Dmol-min.js"></script>
-<script src="common.js?v=5"></script>
+<script src="common.js?v=6"></script>
 <script src="ch3_data.js?v=2"></script>
 <style>
-  .heaven { margin-top: 32px; border: 2px dashed var(--accent); border-radius: 14px; color: var(--accent); }
+  .cusp-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+  .cusp-steps > div { background: var(--soft); border-radius: 14px; padding: 16px 18px; }
+  .cusp-steps .n { display: inline-block; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--bg);
+                   font-size: 13px; font-weight: 700; text-align: center; line-height: 24px; margin-right: 8px; }
+  .cusp-steps b { font-size: 16px; }
+  .cusp-steps p { font-size: 14px; color: var(--ink2); margin: 8px 0 0; line-height: 1.65; }
+
+  .heaven { margin-top: 28px; border: 2px dashed var(--accent); border-radius: 14px; color: var(--accent); }
   .heaven .rung small, .heaven .info { color: var(--accent); }
   .heaven .zero { border-left: 3px solid var(--accent); padding-left: 6px; font-weight: 700; font-size: 14px; }
-  .ladder { margin-top: 16px; border-left: 3px solid var(--ink); border-right: 3px solid var(--ink); padding: 0 0 0 0; }
+  .ladder { margin-top: 16px; border-left: 3px solid var(--ink); border-right: 3px solid var(--ink); padding: 0; }
   .lrow { display: grid; grid-template-columns: 150px 190px 1fr; gap: 20px; align-items: center; padding: 14px 20px; border-top: 3px solid var(--ink); }
-  .lrow.head { border-top: 0; padding-top: 0; padding-bottom: 6px; font-size: 13px; color: var(--ink2); }
-  .lrow.ground { border-top: 3px solid var(--ink); background: var(--soft); }
+  .lrow.pick { cursor: pointer; transition: background .15s, box-shadow .15s; }
+  .lrow.pick:hover { background: var(--soft); }
+  .lrow.ground { background: var(--soft); }
+  .lrow.pick.on { background: #fff; box-shadow: inset 5px 0 0 var(--accent); }
+  .lrow.pick.on .rung b { color: var(--accent); }
   .rung small { display: block; font-size: 12px; color: var(--ink2); }
   .rung b { font-size: 18px; }
-  .info { font-size: 15px; color: var(--ink2); }
-  .lb { display: grid; grid-template-columns: 70px 1fr 44px; gap: 12px; align-items: center; margin: 4px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .info { font-size: 15px; color: var(--ink2); line-height: 1.5; }
+  .info small { display: block; font-size: 12px; margin-top: 2px; }
+  .lb { display: grid; grid-template-columns: 128px 1fr 44px; gap: 12px; align-items: center; margin: 5px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .lb .fname { white-space: nowrap; }
   .lb .track { position: relative; height: 10px; border-radius: 5px; background: var(--soft); }
-  .lrow.ground .lb .track { background: #e2dfd7; }
+  .lrow.ground .lb .track, .lrow.pick:hover .lb .track { background: #e2dfd7; }
+  .lrow.pick.on .lb .track { background: var(--soft); }
   .lb .fill { height: 100%; border-radius: 5px; background: var(--neg); }
-    .lb b { text-align: right; }
+  .lb .fill.rs { background: var(--accent); }
+  .lb b { text-align: right; }
+
+  .note-box { background: var(--soft); border-radius: 14px; padding: 16px 20px; margin-top: 16px; font-size: 15px; line-height: 1.75; }
+  .note-box b { display: block; font-size: 16px; margin-bottom: 4px; }
+  .svg-card { background: var(--soft); border-radius: 20px; padding: 20px 22px 14px; }
+
+  .disp-box { margin-top: 32px; background: var(--soft); border-radius: 16px; padding: 20px 24px; max-width: 46em; }
+  .disp-box .title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+  .disp-row { display: grid; grid-template-columns: 112px 1fr 52px; gap: 12px; align-items: center; margin: 8px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .disp-row .track { height: 10px; border-radius: 5px; background: #e2dfd7; }
+  .disp-row .fill { height: 100%; border-radius: 5px; }
+  .disp-row.no .fill { background: #9a9994; }
+  .disp-row.yes .fill { background: var(--pos); }
+  .disp-row b { text-align: right; }
+  .disp-sep { height: 1px; background: var(--line); margin: 12px 0; }
+
   @media (max-width: 860px) {
-    .lrow { grid-template-columns: 1fr; gap: 4px; padding: 12px 14px; }
-    .lrow.head span:empty { display: none; }
+    .cusp-steps { grid-template-columns: 1fr; gap: 10px; }
+    .lrow { grid-template-columns: 1fr; gap: 6px; padding: 12px 14px; }
+    .lb { grid-template-columns: 112px 1fr 40px; gap: 8px; font-size: 13px; }
+    .disp-row { grid-template-columns: 96px 1fr 44px; gap: 8px; font-size: 13px; }
   }
 </style>
 </head>
@@ -43,7 +74,7 @@
 </section>
 
 <section>
-  <div class="kicker">1　電子密度</div>
+  <div class="kicker">1　電子密度と Kohn–Sham 法</div>
   <h2>DFT の主役は、波動関数ではなく電子密度</h2>
   <div class="row">
     <div>
@@ -56,31 +87,48 @@
       <div class="readout">この面の内側にいる電子<b id="rho-n"></b></div>
     </div>
   </div>
-  <div class="card">波動関数は、電子が1個増えるごとに変数が3つずつ増えます。電子密度は、電子が何個あっても3次元の関数のままです。そのため、大きな分子でも計算できます。</div>
+  <div class="card">波動関数は電子が1個増えるごとに変数が3つ増えますが、電子密度はいつでも3次元のままです。しかも電子密度だけで分子の性質がすべて決まることを、Hohenberg–Kohn の定理が保証しています。</div>
+  <div class="cusp-steps">
+    <div><span class="n">1</span><b>尖りの場所</b><p>密度が鋭く尖っている場所から、原子核の位置が分かる</p></div>
+    <div><span class="n">2</span><b>尖りの傾き</b><p>尖りの急さから、原子番号が分かる</p></div>
+    <div><span class="n">3</span><b>全体の合計</b><p>空間全体で密度を足すと、電子の数が分かる</p></div>
+  </div>
+  <p style="margin-top:24px;max-width:42em">ただし運動エネルギーだけは密度の式でうまく書けないため、同じ電子密度をつくる仮想の軌道、Kohn–Sham 軌道を借りて計算します。DFT でも HOMO や LUMO が出てくるのはこのためです。</p>
 </section>
 
 <section>
   <div class="kicker">2　ヤコブのはしご</div>
   <h2>汎関数は、使う情報の多さで5段のはしごに並ぶ</h2>
-  <p>Perdew は汎関数を、電子密度からどれだけの情報を使うかで5段に並べ、天まで届くヤコブのはしごになぞらえました。上の段ほど多くの情報を使い、計算は重くなるかわりに、誤差が小さくなります。</p>
-  <p>右の棒は、反応エネルギーや分子間の相互作用など55種類の問題を集めた問題集、GMTKN55 での平均の誤差で、単位は kcal/mol です。短いほど正確です。</p>
+  <p>Perdew は汎関数を、電子密度からどれだけの情報を使うかで5段に並べ、ヤコブのはしごになぞらえました。各段をクリックすると特徴が見えます。右の棒は55種類の問題集、GMTKN55 での平均の誤差で、単位は kcal/mol です。</p>
   <div class="heaven lrow">
     <div class="rung"><small>はしごの外</small><b>CCSD(T)</b></div>
     <div class="info">誤差を測る基準</div>
     <div class="lb"><span></span><div class="zero">0</div><b></b></div>
   </div>
   <div class="ladder" id="ladder"></div>
-  <p class="hint">2段目から5段目は、分散力の補正 D3 を足した値。出典：Martin, Santra, Isr. J. Chem. 60 (2020), doi:10.1002/ijch.201900114 の表1。HF は Semidalas, Martin, J. Chem. Theory Comput. 16, 4238 (2020) 表1。</p>
-  <div class="card">はしごを1段上るごとに、平均の誤差は小さくなります。B3LYP は4段目の混成汎関数で、計算の重さと正確さの釣り合いがよいので、長く広く使われてきました。最近は、電子同士が遠く離れたときの扱いを改めた長距離補正と、分散力を組み込んだ ωB97X-V や ωB97M-V も使われています。</div>
-  <div class="tradeoff">
-    <div><b aria-label="扱う"></b>電子相関の効果を、電子密度から見積もって足し戻す</div>
-    <div><b aria-label="扱わない"></b>電子相関を正確に表す汎関数の式は、まだ分かっていない</div>
-    <div><b aria-label="影響"></b>汎関数ごとに得意な分子と苦手な分子があり、結果が変わる</div>
+  <div class="note-box" id="ladder-note"></div>
+  <p class="hint">2段目から5段目は、分散力の補正 D3 や ωB97X-V などに内蔵された分散力の項を含む値です。出典は<a href="references.html">参考文献・出典</a>にまとめています。</p>
+</section>
+
+<section>
+  <div class="kicker">3　範囲分離</div>
+  <h2>電子同士の距離に応じて、HF の交換の割合を変える</h2>
+  <div class="row">
+    <div>
+      <div class="svg-card">
+        <svg id="rsh-svg" viewBox="0 0 460 280" width="100%"></svg>
+      </div>
+    </div>
+    <div>
+      <p>範囲分離ははしごの段ではなく、4段目の混成汎関数をさらに磨く設計法です。汎関数を選んで、距離ごとの割合を比べてみましょう。</p>
+      <div class="seg" id="seg-rsh"></div>
+      <div class="note-box" id="rsh-note"></div>
+    </div>
   </div>
 </section>
 
 <section>
-  <div class="kicker">3　分散力</div>
+  <div class="kicker">4　分散力</div>
   <h2>B3LYP は、分子同士が弱く引き合う力を取りこぼす</h2>
   <div class="row">
     <div>
@@ -93,17 +141,21 @@
       <svg id="dimer-curve" viewBox="0 0 420 260" width="100%" style="margin-top:20px"></svg>
     </div>
   </div>
-  <div class="card">分子同士の間には、電子のゆらぎから生まれる弱い引力、分散力が働きます。B3LYP は分散力を含まないので、メタン同士が引き合いません。分散力を含む ωB97X-V では、3.8 Å あたりで最も強く引き合います。B3LYP を使うときは、D3 という分散力の補正を足した B3LYP-D3 にします。</div>
+  <div class="card">分子同士の間には、電子のゆらぎから生まれる弱い引力、分散力が働きます。離れた場所の電子同士の相関なので、B3LYP だけでは表せず、メタン同士が引き合いません。そのため D3 のような分散力の補正を足します。</div>
+  <div class="disp-box">
+    <div class="title">分散力の補正だけで、平均の誤差は半分以下になる</div>
+    <div class="disp-row no"><span>BLYP</span><div class="track"><div class="fill" style="width:96%"></div></div><b>21.1</b></div>
+    <div class="disp-row yes"><span>BLYP-D3</span><div class="track"><div class="fill" style="width:43%"></div></div><b>9.5</b></div>
+    <div class="disp-sep"></div>
+    <div class="disp-row no"><span>B3LYP</span><div class="track"><div class="fill" style="width:75%"></div></div><b>16.4</b></div>
+    <div class="disp-row yes"><span>B3LYP-D3</span><div class="track"><div class="fill" style="width:29%"></div></div><b>6.4</b></div>
+  </div>
 </section>
 
 <section>
   <div class="kicker">まとめ</div>
-  <h2>まず使う汎関数</h2>
-  <div class="grid3">
-    <div class="stat"><div class="name">構造最適化</div><p>B3LYP-D3</p></div>
-    <div class="stat"><div class="name">エネルギーの比較</div><p>その構造で、ωB97M-V や ωB97X-V で計算し直す</p></div>
-    <div class="stat"><div class="name">論文に書くこと</div><p>汎関数と分散力補正の名前</p></div>
-  </div>
+  <h2>完璧な汎関数はない。必要な補正を組み合わせて使う</h2>
+  <p>すべての分子を厳密に解ける汎関数はまだ見つかっていません。まずは4段目の混成汎関数を土台に、分子同士の弱い引力には分散力の補正を、遠くの電子の誤差を抑えたいときは範囲分離を組み合わせます。</p>
 </section>
 
 <nav class="pager">
@@ -133,24 +185,146 @@ const D = window.CH3;
   update();
 })();
 
-// 場面2：ヤコブのはしご。上の段から順に並べ、各段の代表的な汎関数の GMTKN55 での平均の誤差 WTMAD-2 を棒で示す
+// 場面2：ヤコブのはしご。各段をクリックすると解説が切り替わる
 (() => {
   const max = 30;
   const rungs = [
-    ["5段目", "二重混成", "+ 空の軌道", [["B2PLYP", 3.90]]],
-    ["4段目", "混成", "+ HF の交換", [["B3LYP", 6.50], ["PBE0", 6.55]]],
-    ["3段目", "メタGGA", "+ 運動エネルギー密度", [["SCAN", 7.95]]],
-    ["2段目", "GGA", "+ 密度の傾き", [["PBE", 10.44]]],
-    ["1段目", "LDA", "電子密度だけ", [["LDA", 22.67]]],
-    ["地面", "HF", "電子相関なし", [["HF", 29.46]]]];
-  const bar = ([name, v]) => `<div class="lb"><span>${name}</span><div class="track"><div class="fill" style="width:${v / max * 100}%"></div></div><b>${v.toFixed(1)}</b></div>`;
-  document.getElementById("ladder").innerHTML = rungs.map(([no, name, info, fs], i) => `<div class="lrow ${i === rungs.length - 1 ? "ground" : ""}">
-      <div class="rung"><small>${no}</small><b>${name}</b></div>
-      <div class="info">${info}</div>
-      <div>${fs.map(bar).join("")}</div></div>`).join("");
+    {
+      no: "5段目", name: "二重混成", info: "+ 空の軌道", sub: "",
+      fs: [["DSD-PBEP86-D3", 3.1, false]],
+      title: "5段目 二重混成：空の軌道まで使う高精度な確認用",
+      desc: "電子が入っていない空の軌道まで使って電子相関を見積もります。DFT の中で最高クラスの精度が出ますが、計算がとても重いため、高精度な確認用に使われます。"
+    },
+    {
+      no: "4段目", name: "混成", info: "+ HF の交換", sub: "緑は範囲分離",
+      fs: [["ωB97M-V", 3.3, true], ["ωB97X-V", 4.0, true], ["B3LYP-D3", 6.4, false], ["PBE0-D3", 6.5, false]],
+      title: "4段目 混成：HF の交換を一部混ぜた、分子計算の標準",
+      desc: "1段目から3段目には、電子が自分自身の電荷雲と反発してしまう自己相互作用誤差が残ります。そこで、同じスピン同士の避け合いである交換を HF 法から一部混ぜて誤差を和らげます。緑の棒は次節の範囲分離を取り入れた汎関数です。"
+    },
+    {
+      no: "3段目", name: "メタGGA", info: "+ 運動エネルギー密度", sub: "実用では r²SCAN が定番",
+      fs: [["SCAN-D3", 7.95, false]],
+      title: "3段目 メタGGA：軌道の曲がり具合まで使う",
+      desc: "密度とその傾きに加えて、軌道の曲がり具合を表す運動エネルギー密度を使います。GGA より精度が上がり、数値の安定性を高めた r²SCAN が広く使われます。"
+    },
+    {
+      no: "2段目", name: "GGA", info: "+ 密度の傾き", sub: "",
+      fs: [["BLYP-D3", 9.5, false], ["PBE-D3", 10.44, false]],
+      title: "2段目 GGA：周りの密度の変化を取り入れる",
+      desc: "その点の密度だけでなく、周りの変化の傾きも材料に使います。分子の密度は場所で大きく変わるため、LDA にあった大きな誤差がここで一気に縮まります。"
+    },
+    {
+      no: "1段目", name: "LDA", info: "電子密度だけ", sub: "",
+      fs: [["LDA", 22.67, false]],
+      title: "1段目 LDA：一様な電子の海をもとにした最も単純な近似",
+      desc: "各点の電子密度の値だけでエネルギーを見積もります。密度がどこでも一様な電子の海をもとに作られているため、分子の結合を強く見積もりすぎます。"
+    },
+    {
+      no: "地面", name: "HF", info: "電子相関なし", sub: "", ground: true,
+      fs: [["HF", 29.46, false]],
+      title: "地面 HF：相関は捨てるが、交換だけは厳密",
+      desc: "第1章の Hartree–Fock 法です。電子相関を丸ごと捨てるため誤差が大きい一方、同じスピン同士の避け合いである交換だけは軌道から厳密に計算します。そのため自己相互作用が起きません。"
+    }
+  ];
+  const bar = ([name, v, rs]) => `<div class="lb"><span class="fname">${name}</span><div class="track"><div class="fill ${rs ? "rs" : ""}" style="width:${v / max * 100}%"></div></div><b>${v.toFixed(1)}</b></div>`;
+  const ladder = document.getElementById("ladder"), note = document.getElementById("ladder-note");
+  ladder.innerHTML = rungs.map((r, i) => `<div class="lrow pick ${r.ground ? "ground" : ""}" data-i="${i}" role="button" tabindex="0">
+      <div class="rung"><small>${r.no}</small><b>${r.name}</b></div>
+      <div class="info">${r.info}${r.sub ? `<small>${r.sub}</small>` : ""}</div>
+      <div>${r.fs.map(bar).join("")}</div></div>`).join("");
+  let sel = 1; // 初期選択は4段目 混成
+  function show(i) {
+    sel = i;
+    ladder.querySelectorAll(".lrow").forEach((el, j) => el.classList.toggle("on", j === sel));
+    note.innerHTML = `<b>${rungs[sel].title}</b>${rungs[sel].desc}`;
+  }
+  ladder.querySelectorAll(".lrow").forEach(el => {
+    const pick = () => show(+el.dataset.i);
+    el.onclick = pick;
+    el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+  });
+  show(sel);
 })();
 
-// 場面3：メタン二量体の距離とエネルギー
+// 場面3：範囲分離（電子間距離 r ごとの HF 交換の割合）
+(() => {
+  const BOHR = 0.529177;
+  // 誤差関数 erf(x) の近似（Abramowitz & Stegun 7.1.26、最大誤差 1.5e-7）
+  function erf(x) {
+    const t = 1 / (1 + 0.3275911 * Math.abs(x));
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return x >= 0 ? y : -y;
+  }
+  const curves = [
+    {
+      id: "wb97xv", name: "ωB97X-V", color: "#13a06c", dash: "",
+      fn: r => 16.7 + 83.3 * erf(0.30 * r / BOHR),
+      title: "ωB97X-V：近距離 16.7% → 遠距離 100%",
+      desc: "遠く離れた電子同士を 100% HF の交換で扱う範囲分離汎関数です。分散力も内蔵しており、分子の反応エネルギーや分子間相互作用で非常に高い精度を出します。"
+    },
+    {
+      id: "camb3lyp", name: "CAM-B3LYP", color: "#2a78d6", dash: "",
+      fn: r => 19 + 46 * erf(0.33 * r / BOHR),
+      title: "CAM-B3LYP：近距離 19% → 遠距離 65%",
+      desc: "B3LYP に範囲分離を組み込んだ汎関数です。遠くの HF の交換を増やすことで、第5章の TDDFT における電荷移動励起や、長い共役分子の性質を大きく改善します。"
+    },
+    {
+      id: "b3lyp", name: "B3LYP", color: "#eb6834", dash: "6 4",
+      fn: () => 20,
+      title: "B3LYP：全距離で 20% 一定",
+      desc: "距離によらず HF の交換を 20% 混ぜる汎関数です。構造最適化の定番ですが、遠距離の誤差が残るため電荷移動励起などは苦手です。"
+    },
+    {
+      id: "hse06", name: "HSE06", color: "#7c7a74", dash: "",
+      fn: r => 25 * (1 - erf(0.11 * r / BOHR)),
+      title: "HSE06：近距離 25% → 遠距離 0%",
+      desc: "金属や半導体などの固体向けに、遠くの HF の交換を 0% へ落とす範囲分離汎関数です。固体では周りの電子が離れた電子同士の反発を遮蔽するため、分子とは逆の設計になります。"
+    }
+  ];
+  const svg = document.getElementById("rsh-svg"), seg = document.getElementById("seg-rsh"), note = document.getElementById("rsh-note");
+  const W = 460, H = 280, L = 54, R = 440, T = 26, B = 234, rMax = 6;
+  const x = r => L + (r / rMax) * (R - L), y = p => B - (p / 100) * (B - T);
+  const grid = [0, 20, 40, 60, 80, 100].map(p =>
+    `<line x1="${L}" x2="${R}" y1="${y(p)}" y2="${y(p)}" stroke="#e2dfd7" stroke-width="1"/>
+     <text x="${L - 8}" y="${y(p) + 4}" font-size="11" fill="#5f5e5a" text-anchor="end">${p}%</text>`).join("") +
+    [0, 1, 2, 3, 4, 5, 6].map(r =>
+    `<line x1="${x(r)}" x2="${x(r)}" y1="${T}" y2="${B}" stroke="#e2dfd7" stroke-width="1"/>
+     <text x="${x(r)}" y="${B + 18}" font-size="11" fill="#5f5e5a" text-anchor="middle">${r}</text>`).join("") +
+    `<text x="${L}" y="14" font-size="12" fill="#5f5e5a">HF の交換の割合 ↑</text>
+     <text x="${R}" y="${H - 6}" font-size="12" fill="#5f5e5a" text-anchor="end">電子間の距離 r / Å →</text>`;
+  const pts = fn => {
+    const out = [];
+    for (let i = 0; i <= 60; i++) {
+      const r = rMax * i / 60;
+      out.push(`${i ? "L" : "M"}${x(r).toFixed(1)},${y(fn(r)).toFixed(1)}`);
+    }
+    return out.join("");
+  };
+  const labelPos = { wb97xv: [3.4, 91], camb3lyp: [3.4, 57], b3lyp: [4.4, 24], hse06: [4.3, 9] };
+  let active = "all";
+  function render() {
+    const lines = curves.map(c => {
+      const on = active === "all" || active === c.id;
+      const [lr, lp] = labelPos[c.id];
+      return `<path d="${pts(c.fn)}" fill="none" stroke="${c.color}" stroke-width="${on ? 3.5 : 2}" stroke-dasharray="${c.dash}" opacity="${on ? 1 : 0.2}"/>
+        <text x="${x(lr)}" y="${y(lp)}" font-size="13" font-weight="700" fill="${c.color}" opacity="${on ? 1 : 0.25}">${c.name}</text>`;
+    }).join("");
+    svg.innerHTML = grid + lines;
+    if (active === "all") {
+      note.innerHTML = `<b>対象に合わせて、遠くの割合を増やすか減らすかを選ぶ</b>孤立した分子では、離れた電子同士の反発が周りに遮蔽されないため、遠くほど HF の交換を増やす ωB97X-V や CAM-B3LYP が有効です。逆に、金属や半導体などの固体では周りの電子が反発を遮蔽するため、遠くを 0% に下げる HSE06 が使われます。`;
+    } else {
+      const c = curves.find(v => v.id === active);
+      note.innerHTML = `<b>${c.title}</b>${c.desc}`;
+    }
+    seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.id === active));
+  }
+  const btns = [["all", "すべて"], ...curves.map(c => [c.id, c.name])];
+  seg.innerHTML = btns.map(([id, label]) => `<button data-id="${id}">${label}</button>`).join("");
+  seg.querySelectorAll("button").forEach(b => b.onclick = () => { active = b.dataset.id; render(); });
+  render();
+})();
+
+// 場面4：メタン二量体の距離とエネルギー
 (() => {
   const d = D.dimer, v = makeViewer("v-dimer"), svg = document.getElementById("dimer-curve"), slider = document.getElementById("s-dimer");
   // 近い所の反発は大きいので、+1 kcal/mol より上は切って、引き合う谷を大きく見せる

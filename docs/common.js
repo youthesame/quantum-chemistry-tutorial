@@ -3,7 +3,7 @@ const POS = "#eb6834", NEG = "#2a78d6";
 
 // 全体の地図。下から、土台の第1章、入力で選ぶ第2・3章、その上で行う計算の第4・5章と積み上げる。今いる章を濃く塗る
 const MAP_ROWS = [
-  [["ch4_optimization.html", "第4章", "構造最適化と振動", "opt freq"], ["ch5_orbital.html", "第5章", "光の吸収", "TD"]],
+  [["ch4_optimization.html", "第4章", "構造最適化と振動", ""], ["ch5_orbital.html", "第5章", "光の吸収", ""]],
   [["ch2_basis.html", "第2章", "基底関数", "def2-SVP"], ["ch3_functional.html", "第3章", "汎関数", "B3LYP"]],
   [["ch1_intro.html", "第1章", "土台：方程式を近似して解く仕組み", ""]]];
 function drawMap(id, here) {

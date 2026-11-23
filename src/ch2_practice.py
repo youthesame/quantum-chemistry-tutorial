@@ -16,7 +16,7 @@
 # コードの中の `___` は穴埋めです。埋めてから実行してください。分からないときは、すぐ下の「答え」を開きます。
 
 # %% cellView="form"
-# @title 準備　実行するだけでよい。Colabでは最初の1回に30秒ほどかかる
+# @title 準備　実行するだけでよい。Colab では最初の1回に30秒ほどかかる
 import sys, subprocess
 if "google.colab" in sys.modules:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyscf", "geometric", "py3Dmol"], check=True)
@@ -57,7 +57,7 @@ print("準備完了")
 #
 # 指定するのは、原子の位置、基底関数、汎関数の3つだけです。
 #
-# 穴埋め：HTML教材で見た基底関数 def2-SVP を指定します。名前は小文字の文字列で書きます。
+# 穴埋め：HTML 教材で見た基底関数 def2-SVP を指定します。名前は小文字の文字列で書きます。
 
 # %%
 mol = gto.M(
@@ -81,7 +81,7 @@ print(f"基底関数の数: {mol.nao} 個")
 # %% [markdown]
 # 24個の基底関数の内訳です。
 #
-# - `O 2px` と `O 3px`：split valence で分けた、縮んだ関数と広がった関数。3 は2つ目という番号で、3p軌道ではない
+# - `O 2px` と `O 3px`：split valence で分けた、縮んだ関数と広がった関数。3 は2つ目という番号で、3p 軌道ではない
 # - 酸素の `3d` と水素の `2p`：分極関数
 
 # %%
@@ -109,7 +109,7 @@ print(f"水素1個あたりの基底関数: {(mol.nao - n_O) // 2} 個")
 # %% [markdown]
 # ## 実習2　分子軌道を見る
 #
-# `mf.mo_coeff` には、HTMLの場面1で見た係数 c が入っています。
+# `mf.mo_coeff` には、HTML 教材の場面1で見た係数 c が入っています。
 
 # %%
 homo = mol.nelectron // 2 - 1
@@ -117,7 +117,7 @@ print(f"HOMO のエネルギー: {mf.mo_energy[homo] * 27.2114:.2f} eV")
 show_orbital(mol, mf.mo_coeff[:, homo])
 
 # %% [markdown]
-# HOMO は酸素の非共有電子対で、分子面に垂直なp軌道の形です。マウスで回してみましょう。
+# HOMO は酸素の非共有電子対で、分子面に垂直な p 軌道の形です。マウスで回してみましょう。
 #
 # 穴埋め：LUMO は HOMO の1つ上の軌道です。LUMO の番号を `homo` を使って書きます。
 
@@ -136,7 +136,7 @@ show_orbital(mol, mf.mo_coeff[:, lumo])
 # %% [markdown]
 # ## 実習3　分極関数を抜く
 #
-# 実験の結合角は 104.5° です。分極関数を抜くと、角度は大きくなるか小さくなるか。予想してから実行しましょう。
+# 実験の結合角は 104.5° です。分極関数を抜くと、角度は大きくなるでしょうか、小さくなるでしょうか。予想してから実行しましょう。
 
 # %%
 def without_polarization(basis):
@@ -159,7 +159,7 @@ print("実験値                : 104.5°")
 # %% [markdown]
 # ## 実習4　基底関数を増やすと、何が変わって何が変わらないか
 #
-# HCN と異性体 HNC のエネルギー差を、基底関数を大きくしながら計算します。実験では HNC が約 15 kcal/mol 高いです。
+# HCN と異性体 HNC のエネルギー差を、基底関数を大きくしながら計算します。実験では HNC のエネルギーが約 15 kcal/mol 高いです。
 
 # %%
 HARTREE_KCAL = 627.51

@@ -16,7 +16,7 @@
 # コードの中の `___` は穴埋めです。埋めてから実行してください。分からないときは、すぐ下の「答え」を開きます。
 
 # %% cellView="form"
-# @title 準備　実行するだけでよい。Colabでは最初の1回に30秒ほどかかる
+# @title 準備　実行するだけでよい。Colab では最初の1回に30秒ほどかかる
 import sys, subprocess
 if "google.colab" in sys.modules:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyscf", "geometric", "py3Dmol"], check=True)
@@ -61,7 +61,7 @@ print("準備完了")
 #
 # H–O–H を 150° に開き、O–H を 1.14 Å に伸ばした水から始めます。`callback` に渡した関数は、1歩進むごとに呼ばれます。
 #
-# 穴埋め：1歩ごとの構造 `m` から、H–O–H の角度を求めます。原子の番号は O が0、H が1と2です。
+# 穴埋め：1歩ごとの構造 `m` から、H–O–H の角度を求めます。原子の番号は O が 0、H が 1 と 2 です。
 
 # %%
 def angle(m, i, j, k):
@@ -107,7 +107,7 @@ print(f"虚数の振動数: {n_imag} 個")
 # %% [markdown]
 # <details><summary>答え</summary>
 #
-# `f < 0` です。虚数が0個なので、最適化した構造は谷底です。
+# `f < 0` です。虚数の振動数が 0 個なので、最適化した構造は谷底です。
 #
 # </details>
 

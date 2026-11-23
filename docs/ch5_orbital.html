@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="style.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/3dmol@2/build/3Dmol-min.js"></script>
-<script src="common.js?v=5"></script>
+<script src="common.js?v=6"></script>
 <script src="ch5_data.js?v=2"></script>
 <style>
   .spectrum { position: relative; height: 56px; border-radius: 10px; margin-top: 28px;
@@ -59,7 +59,7 @@
   <div class="tradeoff">
     <div><b aria-label="扱う"></b>電子1個が、HOMO などの軌道から別の軌道へ移る変化を計算する</div>
     <div><b aria-label="扱わない"></b>周りの溶媒の影響と、分子の振動で吸収の幅が広がる効果は入れない</div>
-    <div><b aria-label="影響"></b>吸収波長が、実験と数十 nm ずれることがある</div>
+    <div><b aria-label="影響"></b>吸収波長が、実験と数十 nm ずれることがある。分子内で離れた場所へ電子が移る電荷移動励起では B3LYP がずれやすいため、第3章の CAM-B3LYP や ωB97X-V のような範囲分離汎関数を使う</div>
   </div>
 </section>
 

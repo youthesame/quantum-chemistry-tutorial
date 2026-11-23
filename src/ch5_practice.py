@@ -16,7 +16,7 @@
 # コードの中の `___` は穴埋めです。埋めてから実行してください。分からないときは、すぐ下の「答え」を開きます。
 
 # %% cellView="form"
-# @title 準備　実行するだけでよい。Colabでは最初の1回に30秒ほどかかる
+# @title 準備　実行するだけでよい。Colab では最初の1回に30秒ほどかかる
 import sys, subprocess
 if "google.colab" in sys.modules:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyscf", "py3Dmol"], check=True)
@@ -89,7 +89,7 @@ for n in [2, 3, 4]:
 #
 # TDDFT で励起エネルギーを求めます。4つの励起のうち、光を最もよく吸収するものを選びます。
 #
-# 穴埋め：エネルギー E [eV] の光の波長は、1239.84 / E [nm] です。
+# 穴埋め：eV で表したエネルギー E に対応する光の波長は、1239.84 / E nm です。
 
 # %%
 EXP = {2: 217, 3: 258, 4: 290}
@@ -105,7 +105,7 @@ for n, (mol, mf) in results.items():
 # %% [markdown]
 # <details><summary>答え</summary>
 #
-# `1239.84 / ev` です。計算値は実験より短い波長に出ますが、鎖が長くなるほど長い波長へ移る傾向は再現できています。
+# `1239.84 / ev` です。計算値は実験値より短い波長になりますが、鎖が長くなるほど長い波長へ移る傾向は再現できています。
 #
 # </details>
 
