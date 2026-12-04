@@ -112,7 +112,7 @@
       </div>
     </div>
     <div>
-      <p>範囲分離ははしごの段ではなく、4段目の混成汎関数をさらに磨く設計法です。汎関数を選んで、距離ごとの割合を比べてみましょう。</p>
+      <p>範囲分離は4段目の混成汎関数をさらに磨く設計法です。汎関数を選んで、距離ごとの割合を比べてみましょう。</p>
       <div class="seg" id="seg-rsh"></div>
       <div class="note-box" id="rsh-note"></div>
     </div>
@@ -121,7 +121,7 @@
 
 <section>
   <div class="kicker">4　分散力</div>
-  <h2>B3LYP は、分子同士が弱く引き合う力を取りこぼす</h2>
+  <h2>従来の汎関数だけでは、分子同士が弱く引き合う力を取りこぼす</h2>
   <div class="row">
     <div>
       <div class="viewer" id="v-dimer"><span class="tag">メタン2分子</span><span class="big" id="dimer-r"></span></div>
@@ -133,7 +133,7 @@
       <svg id="dimer-curve" viewBox="0 0 420 260" width="100%" style="margin-top:20px"></svg>
     </div>
   </div>
-  <div class="card">分子同士の間には、電子のゆらぎから生まれる弱い引力である分散力が働きます。離れた場所の電子同士の相関なので <code>B3LYP</code> だけでは表せず、メタン同士が引き合いません。そのため <code>D3BJ</code> のような分散力補正を足します。</div>
+  <div class="card">分子同士の間には、電子のゆらぎから生まれる弱い引力である分散力が働きます。離れた場所の電子同士の相関なので <code>B3LYP</code> や <code>BLYP</code> などの従来の汎関数だけでは表せず、メタン同士が引き合いません。そのため <code>D3BJ</code> のような分散力補正を足します。</div>
   <div class="disp-box">
     <div class="title">分散力の補正だけで、平均の誤差は半分以下になる</div>
     <div class="disp-row no"><span>BLYP</span><div class="track"><div class="fill" style="width:96%"></div></div><b>21.1</b></div>
@@ -276,7 +276,7 @@ const D = window.CH3;
       id: "b3lyp", name: "B3LYP", color: "#eb6834", dash: "6 4",
       fn: () => 20,
       title: "B3LYP：全距離で 20% 一定",
-      desc: "距離によらず HF の交換を 20% 混ぜる汎関数です。構造最適化の定番ですが、遠距離の誤差が残るため電荷移動励起などは苦手です。"
+      desc: "距離によらず HF の交換を 20% 混ぜる代表的な混成汎関数です。広く使われていますが、遠距離の誤差が残るため電荷移動励起などは苦手です。"
     },
     {
       id: "hse06", name: "HSE06", color: "#7c7a74", dash: "",
@@ -315,7 +315,7 @@ const D = window.CH3;
     }).join("");
     svg.innerHTML = grid + lines;
     if (active === "all") {
-      note.innerHTML = `<b>対象に合わせて、遠くの割合を増やすか減らすかを選ぶ</b>孤立した分子では、離れた電子同士の反発が周りに遮蔽されないため、遠くほど HF の交換を増やす <code>ωB97X-V</code> や <code>CAM-B3LYP</code> が有効です。逆に、金属や半導体などの固体では周りの電子が反発を遮蔽するため、遠くを 0% に下げる <code>HSE06</code> が使われます。`;
+      note.innerHTML = `<b>分子と固体で、遠距離の扱い方が逆になる</b>分子の計算では、遠く離れた電子同士ほど HF の交換を増やす <code>ωB97X-V</code> や <code>CAM-B3LYP</code> が有効です。逆に金属や半導体などの固体では、周りの多数の電子が反発を弱めるため、遠距離を 0% に下げる <code>HSE06</code> が使われます。`;
     } else {
       const c = curves.find(v => v.id === active);
       note.innerHTML = `<b>${c.title}</b>${c.desc}`;
