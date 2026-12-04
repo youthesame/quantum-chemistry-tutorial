@@ -12,6 +12,9 @@
 <script src="common.js?v=6"></script>
 <script src="ch3_data.js?v=2"></script>
 <style>
+  code { white-space: nowrap; }
+  .stat code { color: var(--ink); }
+  .note-box code { background: var(--bg); }
   .cusp-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
   .cusp-steps > div { background: var(--soft); border-radius: 14px; padding: 16px 18px; }
   .cusp-steps .n { display: inline-block; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--bg);
@@ -69,7 +72,7 @@
 <section>
   <div class="kicker">第3章</div>
   <h1>汎関数：電子相関を、電子密度から見積もる</h1>
-  <p class="lead">軌道近似では、電子同士が瞬間ごとに避け合う動き、電子相関を捨てていました。密度汎関数理論、DFT は、この効果を電子密度から見積もって足し戻します。その見積もりの式を交換相関汎関数と呼び、<code>xc = "b3lyp"</code> の xc はその略です。</p>
+  <p class="lead">第1章の平均場近似では電子相関を捨てていました。密度汎関数理論である DFT では、交換相互作用と電子相関を電子密度からまとめて見積もります。その式を交換相関汎関数と呼び、<code>xc = "b3lyp"</code> の <code>xc</code> はその略です。</p>
   <nav class="map" id="map"></nav>
 </section>
 
@@ -107,7 +110,7 @@
   </div>
   <div class="ladder" id="ladder"></div>
   <div class="note-box" id="ladder-note"></div>
-  <p class="hint">2段目から5段目は、分散力の補正 D3 や ωB97X-V などに内蔵された分散力の項を含む値です。出典は<a href="references.html">参考文献・出典</a>にまとめています。</p>
+  <p class="hint">2段目から5段目は、分散力補正 <code>D3BJ</code> や <code>ωB97X-V</code> などに内蔵された分散力の項を含む値です。出典は<a href="references.html">参考文献・出典</a>にまとめています。</p>
 </section>
 
 <section>
@@ -141,7 +144,7 @@
       <svg id="dimer-curve" viewBox="0 0 420 260" width="100%" style="margin-top:20px"></svg>
     </div>
   </div>
-  <div class="card">分子同士の間には、電子のゆらぎから生まれる弱い引力、分散力が働きます。離れた場所の電子同士の相関なので、B3LYP だけでは表せず、メタン同士が引き合いません。そのため D3 のような分散力の補正を足します。</div>
+  <div class="card">分子同士の間には、電子のゆらぎから生まれる弱い引力である分散力が働きます。離れた場所の電子同士の相関なので <code>B3LYP</code> だけでは表せず、メタン同士が引き合いません。そのため <code>D3BJ</code> のような分散力補正を足します。</div>
   <div class="disp-box">
     <div class="title">分散力の補正だけで、平均の誤差は半分以下になる</div>
     <div class="disp-row no"><span>BLYP</span><div class="track"><div class="fill" style="width:96%"></div></div><b>21.1</b></div>
@@ -154,8 +157,13 @@
 
 <section>
   <div class="kicker">まとめ</div>
-  <h2>完璧な汎関数はない。必要な補正を組み合わせて使う</h2>
-  <p>すべての分子を厳密に解ける汎関数はまだ見つかっていません。まずは4段目の混成汎関数を土台に、分子同士の弱い引力には分散力の補正を、遠くの電子の誤差を抑えたいときは範囲分離を組み合わせます。</p>
+  <h2>完璧な汎関数はない。目的に合わせてまず使う汎関数を選ぶ</h2>
+  <div class="grid3">
+    <div class="stat"><div class="name">構造最適化</div><p><code>B3LYP-D3BJ</code></p></div>
+    <div class="stat"><div class="name">反応エネルギー・分子間相互作用</div><p><code>ωB97X-V</code>、<code>ωB97M-V</code></p></div>
+    <div class="stat"><div class="name">光の吸収・励起状態</div><p><code>CAM-B3LYP</code>、<code>ωB97X-V</code></p></div>
+  </div>
+  <p style="margin-top:24px">すべての分子を厳密に解ける汎関数はまだ見つかっていません。まずは4段目の混成汎関数を土台に、分子同士の弱い引力には分散力補正を、遠くの電子の誤差を抑えたいときは範囲分離を組み合わせます。</p>
 </section>
 
 <nav class="pager">
@@ -205,7 +213,7 @@ const D = window.CH3;
       no: "3段目", name: "メタGGA", info: "+ 運動エネルギー密度", sub: "実用では r²SCAN が定番",
       fs: [["SCAN-D3", 7.95, false]],
       title: "3段目 メタGGA：軌道の空間変化まで使う",
-      desc: "密度とその傾きに加えて、軌道の空間変化を表す運動エネルギー密度を使います。GGA より精度が上がり、数値の安定性を高めた r²SCAN が広く使われます。"
+      desc: "密度とその傾きに加えて、軌道の空間変化を表す運動エネルギー密度を使います。GGA より精度が上がり、数値の安定性を高めた <code>r²SCAN</code> が広く使われます。"
     },
     {
       no: "2段目", name: "GGA", info: "+ 密度の傾き", sub: "",
@@ -266,7 +274,7 @@ const D = window.CH3;
       id: "camb3lyp", name: "CAM-B3LYP", color: "#2a78d6", dash: "",
       fn: r => 19 + 46 * erf(0.33 * r / BOHR),
       title: "CAM-B3LYP：近距離 19% → 遠距離 65%",
-      desc: "B3LYP に範囲分離を組み込んだ汎関数です。遠くの HF の交換を増やすことで、第5章の TDDFT における電荷移動励起や、長い共役分子の性質を大きく改善します。"
+      desc: "<code>B3LYP</code> に範囲分離を組み込んだ汎関数です。遠くの HF の交換を増やすことで、第5章の TDDFT における電荷移動励起や、長い共役分子の性質を大きく改善します。"
     },
     {
       id: "b3lyp", name: "B3LYP", color: "#eb6834", dash: "6 4",
@@ -311,7 +319,7 @@ const D = window.CH3;
     }).join("");
     svg.innerHTML = grid + lines;
     if (active === "all") {
-      note.innerHTML = `<b>対象に合わせて、遠くの割合を増やすか減らすかを選ぶ</b>孤立した分子では、離れた電子同士の反発が周りに遮蔽されないため、遠くほど HF の交換を増やす ωB97X-V や CAM-B3LYP が有効です。逆に、金属や半導体などの固体では周りの電子が反発を遮蔽するため、遠くを 0% に下げる HSE06 が使われます。`;
+      note.innerHTML = `<b>対象に合わせて、遠くの割合を増やすか減らすかを選ぶ</b>孤立した分子では、離れた電子同士の反発が周りに遮蔽されないため、遠くほど HF の交換を増やす <code>ωB97X-V</code> や <code>CAM-B3LYP</code> が有効です。逆に、金属や半導体などの固体では周りの電子が反発を遮蔽するため、遠くを 0% に下げる <code>HSE06</code> が使われます。`;
     } else {
       const c = curves.find(v => v.id === active);
       note.innerHTML = `<b>${c.title}</b>${c.desc}`;
