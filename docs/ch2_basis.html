@@ -55,34 +55,35 @@
       <div class="readout" style="margin-top:24px;border-top:2px solid var(--ink);padding-top:10px">本物との一致度<b id="g-ov"></b></div>
     </div>
   </div>
-  <div class="card">灰色の本物の1s軌道は原子核の真上で鋭く尖っており、ガウス関数を何個足しても完全には再現できません。それでも結合や反応に関わるのは原子核から離れた外側の領域なので影響は小さく、積分が圧倒的に速いガウス関数を使います。複数のガウス関数を決まった比率で足し、1つの基底関数として使うことを縮約と呼びます。</div>
+  <div class="card">灰色の本物の1s軌道は原子核の真上で鋭く尖っており、ガウス関数を何個足しても完全には再現できません。それでも結合や反応に関わるのは原子核から離れた外側の領域なので影響は小さく、積分が圧倒的に速いガウス関数を使います。実際の計算では、このようにガウス関数を組み合わせて各原子の軌道を用意します。</div>
 </section>
 
 <section>
-  <div class="kicker">3　名前を読む：def2-SV<span style="color:var(--neg)">P</span> の SV</div>
-  <h2>原子価軌道を2つの関数に分けて、大きさを調節する</h2>
+  <div class="kicker">3　軌道の大きさ：def2-<span style="color:var(--neg)">SV</span>P の SV</div>
+  <h2>結合に関わる軌道は、大きさの違う2つの関数を混ぜて調節する</h2>
+  <p style="margin-bottom:28px;max-width:44em">原子には、原子核のすぐ近くにある内殻軌道と、化学結合に関わる外側の原子価軌道があります。分子の中で結合相手や電荷によって大きさが変わるのは、主に外側の原子価軌道です。そこで炭素の2p軌道のような原子価軌道には、小さい関数と大きい関数の2つを用意し、混ぜる割合で広がりを調節します。</p>
   <div class="row">
     <div>
       <div class="viewer" id="v-cp"><span class="tag">炭素の2p軌道</span><span class="big" id="cp-r"></span></div>
     </div>
     <div>
-      <p>縮んだ関数と広がった関数の配合を変えてみましょう。</p>
+      <p>小さい関数と大きい関数の配合を変えてみましょう。</p>
       <input type="range" id="s-cp" min="0" max="100" step="5" value="40">
-      <div class="slider-labels"><span>縮んだ関数だけ</span><span>広がった関数だけ</span></div>
+      <div class="slider-labels"><span>小さい関数だけ</span><span>大きい関数だけ</span></div>
       <div class="mix" id="mix-cp"></div>
     </div>
   </div>
-  <div class="card">カチオンでは軌道が縮み、アニオンでは広がります。原子価軌道を2つの関数に分けておけば、その配合でどちらも表せます。SV は split valence の略です。</div>
+  <div class="card">カチオンでは軌道が縮み、アニオンでは広がります。このように外側の原子価軌道だけを複数に分ける仕組みを split valence と呼び、標準的な基底関数 def2-SVP の SV はその略です。</div>
   <div class="tradeoff">
-    <div><b aria-label="扱う"></b>結合に使う外側の軌道は、分子に合わせて膨らんだり縮んだりできる</div>
-    <div><b aria-label="扱わない"></b>原子核に近い内殻の軌道は、関数が1つだけなので大きさを変えられない</div>
+    <div><b aria-label="扱う"></b>結合に使う原子価軌道は、分子に合わせて広がったり縮んだりできる</div>
+    <div><b aria-label="扱わない"></b>原子核に近い内殻軌道は、関数が1つだけなので大きさを変えられない</div>
     <div><b aria-label="影響"></b>内殻の電子を調べる X 線分光のような計算は苦手</div>
   </div>
   <p class="hint">アニオンには、さらに遠くまで広がった関数である拡散関数を足した def2-SVPD を使います。D は diffuse の略です。</p>
 </section>
 
 <section>
-  <div class="kicker">4　名前を読む：def2-SV<span style="color:var(--neg)">P</span> の P</div>
+  <div class="kicker">4　軌道の偏り：def2-SV<span style="color:var(--neg)">P</span> の P</div>
   <h2>分極関数がないと、水の結合角がずれる</h2>
   <div class="viewer" style="height:auto"><svg id="angles" viewBox="0 0 720 480" width="100%"></svg></div>
   <div class="card">結合の電子は隣の原子に引っ張られて、軌道が少し偏ります。s と p の関数だけではこの偏りを表せないので、酸素には d 関数、水素には p 関数を足します。これが分極関数で、P は polarization の略です。</div>
@@ -202,8 +203,8 @@ const D = window.CH2;
     first = false;
     document.getElementById("cp-r").textContent = (quad(R, a, b)).toFixed(2) + " Å";
     document.getElementById("mix-cp").innerHTML =
-      `<div style="width:${(1 - w) * 100}%;background:${NEG}">${w < 0.85 ? "縮んだ関数 " + Math.round((1 - w) * 100) + "%" : ""}</div>` +
-      `<div style="width:${w * 100}%;background:${POS}">${w > 0.15 ? "広がった関数 " + Math.round(w * 100) + "%" : ""}</div>`;
+      `<div style="width:${(1 - w) * 100}%;background:${NEG}">${w < 0.85 ? "小さい関数 " + Math.round((1 - w) * 100) + "%" : ""}</div>` +
+      `<div style="width:${w * 100}%;background:${POS}">${w > 0.15 ? "大きい関数 " + Math.round(w * 100) + "%" : ""}</div>`;
   }
   document.getElementById("s-cp").addEventListener("input", () => {
     if (!pending) { pending = true; requestAnimationFrame(update); }
