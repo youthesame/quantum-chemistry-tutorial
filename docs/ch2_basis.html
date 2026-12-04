@@ -12,6 +12,16 @@
 <script src="ch2_data.js?v=2"></script>
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="style.css?v=8">
+<style>
+  code { white-space: nowrap; }
+  .stat code { color: var(--ink); }
+  .anatomy { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 36px; }
+  .anatomy > div { background: var(--soft); border-radius: 14px; padding: 14px 16px; }
+  .anatomy code { display: inline-block; background: var(--bg); font-size: 18px; font-weight: 700; padding: 3px 9px; margin-bottom: 8px; }
+  .anatomy b { display: block; font-size: 14px; color: var(--ink); line-height: 1.4; }
+  .anatomy span { display: block; font-size: 13px; color: var(--ink2); line-height: 1.5; margin-top: 3px; }
+  @media (max-width: 860px) { .anatomy { grid-template-columns: 1fr 1fr; } }
+</style>
 </head>
 <body>
 
@@ -55,48 +65,38 @@
       <div class="readout" style="margin-top:24px;border-top:2px solid var(--ink);padding-top:10px">本物との一致度<b id="g-ov"></b></div>
     </div>
   </div>
-  <div class="card">灰色の本物の1s軌道は原子核の真上で鋭く尖っており、ガウス関数を何個足しても完全には再現できません。それでも結合や反応に関わるのは原子核から離れた外側の領域なので影響は小さく、積分が圧倒的に速いガウス関数を使います。実際の計算では、このようにガウス関数を組み合わせて各原子の軌道を用意します。</div>
+  <div class="card">灰色の本物の1s軌道は原子核の真上で鋭く尖っており、ガウス関数を何個足しても完全には再現できません。それでも結合や反応に関わるのは原子核から離れた外側の領域なので影響は小さく、積分が圧倒的に速いガウス関数を使います。</div>
 </section>
 
 <section>
-  <div class="kicker">3　軌道の大きさ：def2-<span style="color:var(--neg)">SV</span>P の SV</div>
-  <h2>結合に関わる軌道は、大きさの違う2つの関数を混ぜて調節する</h2>
-  <p style="max-width:44em">第2節のようにガウス関数の和を1つに固定してしまうと、軌道の大きさは1種類しか表せません。そこで化学結合に関わる外側の原子価軌道では、広がりの違う2つの関数に分けて用意します。</p>
-  <ul style="margin:8px 0 28px;padding-left:20px;font-size:17px;max-width:44em">
-    <li>小さい関数：幅の狭いガウス関数でつくった、原子核の近くに集まった軌道</li>
-    <li>大きい関数：幅の広いガウス関数でつくった、外側まで広がる軌道</li>
-  </ul>
+  <div class="kicker">3　軌道の大きさ：def2-SVP の SV</div>
+  <h2>分子に合わせて軌道の大きさを変えられるようにする</h2>
+  <p style="margin-bottom:28px;max-width:44em">分子の中では、電荷や結合相手によって軌道の大きさが変わります。たとえばカチオンでは軌道が縮み、アニオンでは広がります。そこで化学結合に関わる外側の原子価軌道には大きさの違う関数を複数用意しておき、混ぜる割合で広がりを表します。</p>
   <div class="row">
     <div>
       <div class="viewer" id="v-cp"><span class="tag">炭素の2p軌道</span><span class="big" id="cp-r"></span></div>
     </div>
     <div>
-      <p>小さい関数と大きい関数の配合を変えてみましょう。</p>
+      <p>小さい関数と大きい関数の割合を変えて、軌道の広がりを見てみましょう。</p>
       <input type="range" id="s-cp" min="0" max="100" step="5" value="40">
       <div class="slider-labels"><span>小さい関数だけ</span><span>大きい関数だけ</span></div>
       <div class="mix" id="mix-cp"></div>
     </div>
   </div>
-  <div class="card">カチオンでは軌道が縮み、アニオンでは広がります。このように外側の原子価軌道だけを複数に分ける仕組みを split valence と呼び、標準的な基底関数 def2-SVP の SV はその略です。</div>
-  <div class="tradeoff">
-    <div><b aria-label="扱う"></b>結合に使う原子価軌道は、分子に合わせて広がったり縮んだりできる</div>
-    <div><b aria-label="扱わない"></b>原子核に近い内殻軌道は、関数が1つだけなので大きさを変えられない</div>
-    <div><b aria-label="影響"></b>内殻の電子を調べる X 線分光のような計算は苦手</div>
-  </div>
-  <p class="hint">アニオンには、さらに遠くまで広がった関数である拡散関数を足した def2-SVPD を使います。D は diffuse の略です。</p>
+  <div class="card">このように原子価軌道を2つに分ける仕組みを split valence と呼び、標準的な基底関数 <code>def2-SVP</code> の <code>SV</code> はその略です。さらに3つに分けた <code>def2-TZVP</code>、4つに分けた <code>def2-QZVP</code> もあります。アニオンのように電子が遠くまで広がる場合は、さらに広い拡散関数を足した <code>def2-SVPD</code> を使います。<code>D</code> は diffuse の略です。</div>
 </section>
 
 <section>
-  <div class="kicker">4　軌道の偏り：def2-SV<span style="color:var(--neg)">P</span> の P</div>
+  <div class="kicker">4　軌道の偏り：def2-SVP の P</div>
   <h2>分極関数がないと、水の結合角がずれる</h2>
   <div class="viewer" style="height:auto"><svg id="angles" viewBox="0 0 720 480" width="100%"></svg></div>
-  <div class="card">結合の電子は隣の原子に引っ張られて、軌道が少し偏ります。s と p の関数だけではこの偏りを表せないので、酸素には d 関数、水素には p 関数を足します。これが分極関数で、P は polarization の略です。</div>
+  <div class="card">結合の電子は隣の原子に引っ張られて、軌道が少し偏ります。s と p の関数だけではこの偏りを表せないので、酸素には d 関数、水素には p 関数を足します。これが分極関数で、<code>P</code> は polarization の略です。そのため、分子の構造やエネルギーを計算するときは分極関数 <code>P</code> の付いた基底関数を選ぶのが基本です。</div>
 </section>
 
 <section>
   <div class="kicker">5　基底関数を増やすと</div>
   <h2>基底関数を増やすと正確になるが、時間は急に増える</h2>
-  <p class="hint">エチレンで比較。原子価軌道1つあたりの関数は SVP が2つ、TZVP が3つ、QZVP が4つ。</p>
+  <p class="hint">エチレンで比較。原子価軌道1つあたりの関数は <code>SVP</code> が2つ、<code>TZVP</code> が3つ、<code>QZVP</code> が4つ。</p>
   <div class="grid3" id="ladder"></div>
   <div class="bars" id="time-bars" style="margin-top:24px"></div>
   <div class="card">計算時間は、基底関数の数のおよそ4乗で増えます。数が2倍になると、時間はおよそ16倍です。ただ、2つの分子を同じ基底関数で計算すると誤差もほぼ同じだけ入るので、エネルギーの差をとると誤差はほぼ打ち消し合います。</div>
@@ -104,13 +104,19 @@
 
 <section>
   <div class="kicker">まとめ</div>
-  <h2>まず使う基底関数</h2>
-  <div class="grid3">
-    <div class="stat"><div class="name">構造最適化</div><p>def2-SVP</p></div>
-    <div class="stat"><div class="name">エネルギーの比較</div><p>SVP の構造で、def2-TZVP で計算し直す</p></div>
-    <div class="stat"><div class="name">アニオン</div><p>def2-SVPD、def2-TZVPD</p></div>
+  <h2>名前の読み方と、まず使う基底関数</h2>
+  <div class="anatomy">
+    <div><code>def2-</code><b>系統名</b><span>標準的な基底関数の組</span></div>
+    <div><code>SV</code><b>軌道の大きさ</b><span>2つに分割。TZは3つ、QZは4つ</span></div>
+    <div><code>P</code><b>軌道の偏り</b><span>分極関数。常に付ける</span></div>
+    <div><code>D</code><b>遠くの広がり</b><span>拡散関数。アニオンで追加</span></div>
   </div>
-  <p style="margin-top:24px">論文の <code>B3LYP/def2-TZVP//B3LYP/def2-SVP</code> は、<code>//</code> の右で構造最適化、左でエネルギー計算という意味です。6-31G(d) は def2-SVP とほぼ同じ大きさです。</p>
+  <div class="grid3">
+    <div class="stat"><div class="name">構造最適化</div><p><code>def2-SVP</code></p></div>
+    <div class="stat"><div class="name">エネルギーの比較</div><p><code>def2-SVP</code> の構造で <code>def2-TZVP</code> 計算</p></div>
+    <div class="stat"><div class="name">アニオン</div><p><code>def2-SVPD</code>、<code>def2-TZVPD</code></p></div>
+  </div>
+  <p style="margin-top:24px">論文の <code>B3LYP/def2-TZVP//B3LYP/def2-SVP</code> は、<code>//</code> の右で構造最適化、左でエネルギー計算という意味です。<code>6-31G(d)</code> は <code>def2-SVP</code> とほぼ同じ大きさです。</p>
 </section>
 
 <nav class="pager">
