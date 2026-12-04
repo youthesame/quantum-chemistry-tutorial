@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <script src="https://cdn.jsdelivr.net/npm/3dmol@2/build/3Dmol-min.js"></script>
 <script src="common.js?v=6"></script>
 <script src="ch3_data.js?v=2"></script>
@@ -15,12 +15,6 @@
   code { white-space: nowrap; }
   .stat code { color: var(--ink); }
   .note-box code { background: var(--bg); }
-  .cusp-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
-  .cusp-steps > div { background: var(--soft); border-radius: 14px; padding: 16px 18px; }
-  .cusp-steps .n { display: inline-block; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--bg);
-                   font-size: 13px; font-weight: 700; text-align: center; line-height: 24px; margin-right: 8px; }
-  .cusp-steps b { font-size: 16px; }
-  .cusp-steps p { font-size: 14px; color: var(--ink2); margin: 8px 0 0; line-height: 1.65; }
 
   .heaven { margin-top: 28px; border: 2px dashed var(--accent); border-radius: 14px; color: var(--accent); }
   .heaven .rung small, .heaven .info { color: var(--accent); }
@@ -60,7 +54,6 @@
   .disp-sep { height: 1px; background: var(--line); margin: 12px 0; }
 
   @media (max-width: 860px) {
-    .cusp-steps { grid-template-columns: 1fr; gap: 10px; }
     .lrow { grid-template-columns: 1fr; gap: 6px; padding: 12px 14px; }
     .lb { grid-template-columns: 112px 1fr 40px; gap: 8px; font-size: 13px; }
     .disp-row { grid-template-columns: 96px 1fr 44px; gap: 8px; font-size: 13px; }
@@ -90,13 +83,8 @@
       <div class="readout">この面の内側にいる電子<b id="rho-n"></b></div>
     </div>
   </div>
-  <div class="card">波動関数は電子が1個増えるごとに変数が3つ増えますが、電子密度はいつでも3次元のままです。しかも電子密度だけで分子の性質がすべて決まることを、Hohenberg–Kohn の定理が保証しています。</div>
-  <div class="cusp-steps">
-    <div><span class="n">1</span><b>尖りの場所</b><p>密度が鋭く尖っている場所から、原子核の位置が分かる</p></div>
-    <div><span class="n">2</span><b>尖りの傾き</b><p>尖りの急さから、原子番号が分かる</p></div>
-    <div><span class="n">3</span><b>全体の積分</b><p>空間全体で電子密度を積分すると、電子の数が分かる</p></div>
-  </div>
-  <p style="margin-top:24px;max-width:42em">ただし運動エネルギーだけは密度の式でうまく書けないため、同じ電子密度をつくる仮想の軌道、Kohn–Sham 軌道を借りて計算します。DFT でも HOMO や LUMO が出てくるのはこのためです。</p>
+  <div class="card">波動関数は電子が1個増えるごとに座標変数 <span class="m">x</span>, <span class="m">y</span>, <span class="m">z</span> が3つずつ増えますが、電子密度はいつでも3次元のままです。しかも電子密度だけで分子の性質がすべて決まることを、Hohenberg–Kohn の定理が保証しています。</div>
+  <p style="margin-top:20px;max-width:42em">ただし運動エネルギーだけは密度の式でうまく書けないため、同じ電子密度をつくる仮想の軌道である Kohn–Sham 軌道を借りて計算します。DFT でも HOMO や LUMO が出てくるのはこのためです。</p>
 </section>
 
 <section>
