@@ -9,14 +9,12 @@
 # ---
 
 # %% [markdown]
-# # 第5章 実習　共役の長さと吸収する光
+# # 第5章: 分子軌道と光の吸収
 #
-# 上から順に `Shift + Enter` で実行します。どのセルもそのまま動きます。
-#
-# まずは実行して結果を見てから、二重結合の数を伸ばしてもう一度動かしてみましょう。
+# 上から順に `Shift + Enter` で実行します。
 
 # %% cellView="form"
-# @title 準備　実行するだけでよい。Colab では最初の1回に30秒ほどかかる
+# @title 準備: 実行するだけ。
 import sys, subprocess
 if "google.colab" in sys.modules:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyscf", "py3Dmol"], check=True)
@@ -114,30 +112,33 @@ def show_homo_lumo(result):
 print("準備完了")
 
 # %% [markdown]
-# ## 実習1　共役の長さを変えて、ギャップと吸収波長を比べる
+# ## 実習1: 共役の長さと吸収波長
 #
-# 二重結合が 2 個・3 個・4 個のポリエンを TDDFT で計算します。鎖が伸びると HOMO と LUMO が近づき、吸収する光が長い波長へ移ります。
-#
-# 試してみよう：`chains = [1, 2, 3, 4]` でエチレンを足したり、`5` を足して可視光 380 nm に近づく様子を見てみましょう。
+# 二重結合の数が違うポリエンの HOMO–LUMO ギャップと吸収波長を比べます。
 
 # %%
-chains = [2, 3, 4]  # ← 1 や 5 を足してみよう
+chains = [2, 3, 4]  # 1 や 5 も足してみよう
 results = compare_polyenes(chains)
 
 # %% [markdown]
-# ## 実習2　HOMO と LUMO の形を見比べる
+# ## 実習2: HOMOとLUMO（3D）
 #
-# ヘキサトリエンの HOMO と LUMO を表示します。LUMO の方が、炭素の間で符号が入れ替わる節が1つ多くなります。
-#
-# 試してみよう：`n = 2` や `n = 4` に変えて、鎖の長さと節の数を見比べてみましょう。
+# 選んだポリエンの HOMO と LUMO を表示します。
 
 # %%
 n = 3  # 2: ブタジエン、3: ヘキサトリエン、4: オクタテトラエン
 show_homo_lumo(results[n])
 
 # %% [markdown]
-# ## 確認問題
+# ---
+# ## リンク
 #
-# 1. 分子が光を吸収するとき、電子はどの軌道からどの軌道へ移りますか。
-# 2. 共役が長くなると、吸収する光の波長はどう変わりますか。
-# 3. β-カロテンが橙色に見えるのはなぜですか。
+# - [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
+#
+# | 解説ページ | Colab |
+# | --- | --- |
+# | [第1章 量子化学計算](https://youthesame.github.io/quantum-chemistry-tutorial/ch1_intro.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch1_practice.ipynb) |
+# | [第2章 基底関数](https://youthesame.github.io/quantum-chemistry-tutorial/ch2_basis.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch2_practice.ipynb) |
+# | [第3章 汎関数](https://youthesame.github.io/quantum-chemistry-tutorial/ch3_functional.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch3_practice.ipynb) |
+# | [第4章 構造最適化と振動](https://youthesame.github.io/quantum-chemistry-tutorial/ch4_optimization.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch4_practice.ipynb) |
+# | [第5章 分子軌道と光の吸収](https://youthesame.github.io/quantum-chemistry-tutorial/ch5_orbital.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch5_practice.ipynb) |

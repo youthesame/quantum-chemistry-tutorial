@@ -9,14 +9,12 @@
 # ---
 
 # %% [markdown]
-# # 第1章 実習　はじめての量子化学計算
+# # 第1章: 量子化学計算
 #
-# 上から順に `Shift + Enter` で実行します。どのセルもそのまま動きます。
-#
-# まずは実行して結果を見てから、コメントにある数値を書き換えてもう一度動かしてみましょう。
+# 上から順に `Shift + Enter` で実行します。
 
 # %% cellView="form"
-# @title 準備　実行するだけでよい。Colab では最初の1回に30秒ほどかかる
+# @title 準備: 実行するだけ。
 import sys, subprocess
 if "google.colab" in sys.modules:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyscf", "py3Dmol"], check=True)
@@ -100,52 +98,53 @@ def show_water_orbital(water_result, orbital=4):
 print("準備完了")
 
 # %% [markdown]
-# ## 実習1　H₂ を1回計算してみる
+# ## 実習1: H₂を計算
 #
-# 量子化学計算の基本は、原子の位置・基底関数・汎関数の3つを決めて実行するだけです。
-#
-# 試してみよう：`r = 0.5` や `r = 2.0` に書き換えて再実行し、エネルギーがどう変わるか見てみましょう。
+# 座標・基底関数・汎関数の3つを決めて実行します。
 
 # %%
-r = 0.74  # 水素原子の間の距離、単位は Å
+r = 0.74  # 水素原子間の距離 (Å)。0.5 や 2.0 でも試してみよう
 
 mol = gto.M(atom=f"H 0 0 0; H 0 0 {r}", basis="def2-svp", verbose=0)
 e = dft.RKS(mol, xc="b3lyp").kernel()
 print(f"距離 {r} Å のエネルギー: {e:.6f} Hartree")
 
 # %% [markdown]
-# ## 実習2　結合距離を変えて、ポテンシャルエネルギー曲線を描く
+# ## 実習2: ポテンシャルエネルギー曲線
 #
-# 原子核を止めて距離ごとにエネルギーを計算し、一番低い安定な距離を探します。
-#
-# 試してみよう：`distances` に `0.4` や `3.0` を足して、近すぎるときの反発と遠くの平坦さを見てみましょう。
+# 距離ごとのエネルギーから、最も安定な結合距離を探します。
 
 # %%
-distances = [0.5, 0.6, 0.7, 0.74, 0.8, 0.9, 1.0, 1.2, 1.5, 2.0]
+distances = [0.5, 0.6, 0.7, 0.74, 0.8, 0.9, 1.0, 1.2, 1.5, 2.0]  # 0.4 や 3.0 も足してみよう
 plot_h2_curve(distances)
 
 # %% [markdown]
-# ## 実習3　SCF が収束する様子を見る
+# ## 実習3: 水のSCF収束
 #
-# 水の軌道を、大ざっぱな初期の形から SCF の繰り返しで整えていきます。最初の数回で大きく下がり、やがて変化がなくなります。
+# 反復計算でエネルギーが収束する様子を見ます。
 
 # %%
 water = run_water_scf()
 
 # %% [markdown]
-# ## 実習4　水の分子軌道を 3D で見る
+# ## 実習4: 水の分子軌道（3D）
 #
-# 水の電子10個は、エネルギーの低い軌道 0〜4 に2個ずつ入ります。マウスで回してみましょう。
-#
-# 試してみよう：`orbital = 0` に変えると、酸素の 1s 軌道がほぼそのまま残った内殻の軌道が見えます。`1`〜`3` も見てみましょう。
+# 電子10個が入る軌道 0〜4 を表示します（ドラッグで回転）。
 
 # %%
-orbital = 4  # 0: 酸素の 1s 〜 4: HOMO
+orbital = 4  # 0: 酸素 1s 〜 4: HOMO（0〜3 も試してみよう）
 show_water_orbital(water, orbital)
 
 # %% [markdown]
-# ## 確認問題
+# ---
+# ## リンク
 #
-# 1. Born–Oppenheimer 近似では、何を止めて、何を計算していますか。
-# 2. SCF 計算で、同じ手順を繰り返す必要があるのはなぜですか。
-# 3. 軌道近似で捨てている、電子同士が瞬間ごとに避け合う動きは何と呼ばれますか。
+# - [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
+#
+# | 解説ページ | Colab |
+# | --- | --- |
+# | [第1章 量子化学計算](https://youthesame.github.io/quantum-chemistry-tutorial/ch1_intro.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch1_practice.ipynb) |
+# | [第2章 基底関数](https://youthesame.github.io/quantum-chemistry-tutorial/ch2_basis.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch2_practice.ipynb) |
+# | [第3章 汎関数](https://youthesame.github.io/quantum-chemistry-tutorial/ch3_functional.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch3_practice.ipynb) |
+# | [第4章 構造最適化と振動](https://youthesame.github.io/quantum-chemistry-tutorial/ch4_optimization.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch4_practice.ipynb) |
+# | [第5章 分子軌道と光の吸収](https://youthesame.github.io/quantum-chemistry-tutorial/ch5_orbital.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch5_practice.ipynb) |

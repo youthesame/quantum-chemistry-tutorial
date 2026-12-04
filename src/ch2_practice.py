@@ -9,14 +9,12 @@
 # ---
 
 # %% [markdown]
-# # 第2章 実習　基底関数を変えてみる
+# # 第2章: 基底関数
 #
-# 上から順に `Shift + Enter` で実行します。どのセルもそのまま動きます。
-#
-# まずは実行して結果を見てから、基底関数の名前を書き換えて違いを確かめてみましょう。
+# 上から順に `Shift + Enter` で実行します。
 
 # %% cellView="form"
-# @title 準備　実行するだけでよい。Colab では最初の1回に30秒ほどかかる
+# @title 準備: 実行するだけ。
 import sys, subprocess
 if "google.colab" in sys.modules:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyscf", "geometric", "py3Dmol"], check=True)
@@ -133,14 +131,12 @@ def compare_hcn_hnc(bases):
 print("準備完了")
 
 # %% [markdown]
-# ## 実習1　水分子の基底関数を変えてみる
+# ## 実習1: 水分子の基底関数
 #
-# まずは素の PySCF で水分子を計算し、基底関数の内訳を見てみます。
-#
-# 試してみよう：`basis` を `"sto-3g"` や `"def2-tzvp"` に変えて、関数の数とエネルギーの変化を見てみましょう。
+# 基底関数の内訳とエネルギーを確認します。
 
 # %%
-basis = "def2-svp"  # ← "sto-3g" や "def2-tzvp" に変えてみよう
+basis = "def2-svp"  # "sto-3g" や "def2-tzvp" に変えてみよう
 
 mol = gto.M(atom=WATER, basis=basis, verbose=0)
 mf = dft.RKS(mol, xc="b3lyp").run()
@@ -148,34 +144,41 @@ print(f"{basis}: エネルギー {mf.e_tot:.6f} Hartree")
 show_basis_summary(mol)
 
 # %% [markdown]
-# 酸素の `2px` と `3px` は split valence で分けた縮んだ関数と広がった関数です。酸素の `3d` と水素の `2p` が分極関数です。
+# 酸素の `2px`・`3px` が split valence、酸素の `3d` と水素の `2p` が分極関数です。
 #
-# ## 実習2　HOMO と LUMO を 3D で見る
+# ## 実習2: HOMOとLUMO（3D）
 #
-# 上で計算した水の HOMO と LUMO を表示します。マウスで回して、LUMO に節が増えている様子を確かめましょう。
+# 上で計算した水の HOMO と LUMO を表示します。
 
 # %%
 show_homo_lumo(mol, mf)
 
 # %% [markdown]
-# ## 実習3　分極関数を抜くと、水の結合角はどうずれるか
+# ## 実習3: 分極関数と水の結合角
 #
-# 実験の結合角は 104.5° です。分極関数を抜いた `def2-SV` と、入れた `def2-SVP` を比べます。
+# 分極関数なしの `def2-SV` とありの `def2-SVP` を実験値（104.5°）と比べます。
 
 # %%
 plot_water_angles()
 
 # %% [markdown]
-# ## 実習4　基底関数を増やすと、計算時間とエネルギー差はどう変わるか
+# ## 実習4: 基底関数の大きさと計算時間
 #
-# HCN と異性体 HNC のエネルギー差を、SVP・TZVP・QZVP と大きくしながら比べます。計算時間は急に増えるのに、エネルギーの差はほとんど変わりません。
+# HCN と HNC のエネルギー差と計算時間を比べます。
 
 # %%
 compare_hcn_hnc(["def2-svp", "def2-tzvp", "def2-qzvp"])
 
 # %% [markdown]
-# ## 確認問題
+# ---
+# ## リンク
 #
-# 1. def2-SVP の SV と P は、それぞれどんな関数ですか。
-# 2. 実習3で、分極関数を抜くと結合角が実験からずれたのはなぜですか。
-# 3. 実習4で、エネルギー差が基底関数にあまり左右されなかったのはなぜですか。
+# - [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
+#
+# | 解説ページ | Colab |
+# | --- | --- |
+# | [第1章 量子化学計算](https://youthesame.github.io/quantum-chemistry-tutorial/ch1_intro.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch1_practice.ipynb) |
+# | [第2章 基底関数](https://youthesame.github.io/quantum-chemistry-tutorial/ch2_basis.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch2_practice.ipynb) |
+# | [第3章 汎関数](https://youthesame.github.io/quantum-chemistry-tutorial/ch3_functional.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch3_practice.ipynb) |
+# | [第4章 構造最適化と振動](https://youthesame.github.io/quantum-chemistry-tutorial/ch4_optimization.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch4_practice.ipynb) |
+# | [第5章 分子軌道と光の吸収](https://youthesame.github.io/quantum-chemistry-tutorial/ch5_orbital.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch5_practice.ipynb) |

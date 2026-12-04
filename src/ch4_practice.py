@@ -9,14 +9,12 @@
 # ---
 
 # %% [markdown]
-# # 第4章 実習　構造最適化と振動数の計算
+# # 第4章: 構造最適化と振動
 #
-# 上から順に `Shift + Enter` で実行します。どのセルもそのまま動きます。
-#
-# まずは実行して結果を見てから、出発の角度や振動の番号を書き換えてもう一度動かしてみましょう。
+# 上から順に `Shift + Enter` で実行します。
 
 # %% cellView="form"
-# @title 準備　実行するだけでよい。Colab では最初の1回に30秒ほどかかる
+# @title 準備: 実行するだけ。
 import sys, subprocess
 if "google.colab" in sys.modules:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyscf", "geometric", "py3Dmol"], check=True)
@@ -107,45 +105,43 @@ def check_linear_water():
 print("準備完了")
 
 # %% [markdown]
-# ## 実習1　ゆがんだ水を最適化する
+# ## 実習1: 水の構造最適化
 #
-# H–O–H を 150° に開いたゆがんだ水から出発し、坂を下って谷底へたどり着く様子を見ます。
-#
-# 試してみよう：`start_angle` を `80` や `120` に変えても、同じ 103° 付近の谷底に着くことを確かめましょう。
+# ゆがんだ構造から安定な結合角へ収束する様子を見ます。
 
 # %%
-water = optimize_water(start_angle=150)
+water = optimize_water(start_angle=150)  # 80 や 120 に変えてみよう
 
 # %% [markdown]
-# ## 実習2　振動数を計算して、谷底かどうかを確かめる
+# ## 実習2: 振動数の計算とアニメーション
 #
-# 最適化した水の振動数を計算します。B3LYP の振動数は実験より少し高く出るので、0.96 を掛けて比べます。
+# 最適化した水の振動数を計算します（0.96 倍して実験値と比較）。
 
 # %%
 freq, modes = calc_vibrations(water)
-
-# %% [markdown]
-# 水の振動をアニメーションで見てみましょう。
-#
-# 試してみよう：`mode` を `1` や `2` に変えると、対称伸縮・逆対称伸縮も見られます。
 
 # %%
 mode = 0  # 0: 変角、1: 対称伸縮、2: 逆対称伸縮
 show_vibration(water, modes[mode])
 
 # %% [markdown]
-# ## 実習3　まっすぐな水では虚数の振動数が出る
+# ## 実習3: 直線型の水と虚数振動数
 #
-# H–O–H を 180° にした水は谷底ではなく峠です。振動数を計算すると虚数が出て、その向きに折れ曲がるアニメーションが見えます。
+# 180° の水は不安定（峠）なので、折れ曲がる向きの虚数振動数が出ます。
 
 # %%
 check_linear_water()
 
 # %% [markdown]
-# まっすぐな水には折れ曲がる方向が2つあるので、虚数の振動数も2つ出ます。
+# ---
+# ## リンク
 #
-# ## 確認問題
+# - [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
 #
-# 1. 構造最適化は、エネルギーの地形のどこを探す計算ですか。
-# 2. 最適化のあとに振動数を計算するのはなぜですか。
-# 3. 虚数の振動数がちょうど1つある構造は、何の候補ですか。
+# | 解説ページ | Colab |
+# | --- | --- |
+# | [第1章 量子化学計算](https://youthesame.github.io/quantum-chemistry-tutorial/ch1_intro.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch1_practice.ipynb) |
+# | [第2章 基底関数](https://youthesame.github.io/quantum-chemistry-tutorial/ch2_basis.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch2_practice.ipynb) |
+# | [第3章 汎関数](https://youthesame.github.io/quantum-chemistry-tutorial/ch3_functional.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch3_practice.ipynb) |
+# | [第4章 構造最適化と振動](https://youthesame.github.io/quantum-chemistry-tutorial/ch4_optimization.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch4_practice.ipynb) |
+# | [第5章 分子軌道と光の吸収](https://youthesame.github.io/quantum-chemistry-tutorial/ch5_orbital.html) | [Colab で開く](https://colab.research.google.com/github/youthesame/quantum-chemistry-tutorial/blob/main/dist/ch5_practice.ipynb) |
