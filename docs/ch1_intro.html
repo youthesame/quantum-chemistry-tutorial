@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <script src="https://cdn.jsdelivr.net/npm/3dmol@2/build/3Dmol-min.js"></script>
 <script src="common.js?v=6"></script>
 <script src="ch1_data.js?v=2"></script>
@@ -42,8 +42,8 @@
     </div>
     <div>
       <div class="eq">Ĥψ = Eψ</div>
-      <p>Ĥ は運動エネルギーとポテンシャルエネルギーの演算子であるハミルトニアン、ψ は波動関数、E はエネルギー固有値です。水素原子について解くと、1s、2p、3d といった原子軌道が得られます。</p>
-      <p>左の図は |ψ| が一定になる等値面です。|ψ|² は電子の存在確率密度を表すため、面の内側ほど電子の存在確率が高くなります。波動関数 ψ の符号は橙が正、青が負で、境目では ψ = 0 となり存在確率も 0 です。この面を節と呼びます。</p>
+      <p><span class="m">Ĥ</span> は運動エネルギーとポテンシャルエネルギーの演算子であるハミルトニアン、<span class="m">ψ</span> は波動関数、<span class="m">E</span> はエネルギー固有値です。水素原子について解くと、1s、2p、3d といった原子軌道が得られます。</p>
+      <p>左の図は |<span class="m">ψ</span>| が一定になる等値面です。|<span class="m">ψ</span>|² は電子の存在確率密度を表すため、面の内側ほど電子の存在確率が高くなります。波動関数 <span class="m">ψ</span> の符号は橙が正、青が負で、境目では <span class="m">ψ</span> = 0 となり存在確率も 0 です。この面を節と呼びます。</p>
       <div class="seg" id="seg-hyd"></div>
     </div>
   </div>
@@ -64,7 +64,7 @@
       <svg id="pes" viewBox="0 0 420 250" width="100%" style="margin-top:20px"></svg>
     </div>
   </div>
-  <div class="card">原子核は電子より約1800倍重く、ゆっくり動きます。そこで原子核を止めたとみなし、核の位置ごとに電子のエネルギーを求めます。この曲線をポテンシャルエネルギー曲線と呼び、一番低い点が安定な構造です。</div>
+  <div class="card">原子核は電子より約1,800倍重く、ゆっくり動きます。そこで原子核を止めたとみなし、核の位置ごとに電子のエネルギーを求めます。この曲線をポテンシャルエネルギー曲線と呼び、一番低い点が安定な構造です。</div>
   <div class="tradeoff">
     <div><b aria-label="扱う"></b>原子核の位置を決めれば、そこでの電子の状態を求められる</div>
     <div><b aria-label="扱わない"></b>原子核の運動と電子状態の変化の連動は無視する</div>
