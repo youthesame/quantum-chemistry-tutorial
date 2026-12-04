@@ -8,6 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}]})"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@2/build/3Dmol-min.js"></script>
 <script src="common.js?v=6"></script>
 <script src="ch1_data.js?v=2"></script>
@@ -41,9 +44,9 @@
       <div class="viewer" id="v-hyd"><span class="tag">水素原子の軌道</span><span class="big" id="hyd-e"></span></div>
     </div>
     <div>
-      <div class="eq">Ĥψ = Eψ</div>
-      <p><span class="m">Ĥ</span> は運動エネルギーとポテンシャルエネルギーの演算子であるハミルトニアン、<span class="m">ψ</span> は波動関数、<span class="m">E</span> はエネルギー固有値です。水素原子について解くと、1s、2p、3d といった原子軌道が得られます。</p>
-      <p>左の図は |<span class="m">ψ</span>| が一定になる等値面です。|<span class="m">ψ</span>|² は電子の存在確率密度を表すため、面の内側ほど電子の存在確率が高くなります。波動関数 <span class="m">ψ</span> の符号は橙が正、青が負で、境目では <span class="m">ψ</span> = 0 となり存在確率も 0 です。この面を節と呼びます。</p>
+      <div class="eq" style="font-style:normal">$\hat{H}\psi = E\psi$</div>
+      <p>$\hat{H}$ は運動エネルギーとポテンシャルエネルギーの演算子であるハミルトニアン、$\psi$ は波動関数、$E$ はエネルギー固有値です。水素原子について解くと、1s、2p、3d といった原子軌道が得られます。</p>
+      <p>左の図は $|\psi|$ が一定になる等値面です。$|\psi|^2$ は電子の存在確率密度を表すため、面の内側ほど電子の存在確率が高くなります。波動関数 $\psi$ の符号は橙が正、青が負で、境目では $\psi = 0$ となり存在確率も 0 です。この面を節と呼びます。</p>
       <div class="seg" id="seg-hyd"></div>
     </div>
   </div>

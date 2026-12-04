@@ -8,6 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}]})"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@2/build/3Dmol-min.js"></script>
 <script src="common.js?v=6"></script>
 <script src="ch3_data.js?v=2"></script>
@@ -84,7 +87,7 @@
       <div class="readout">この面の内側にいる電子<b id="rho-n"></b></div>
     </div>
   </div>
-  <div class="card">波動関数は電子が1個増えるごとに座標変数 <span class="m">x</span>, <span class="m">y</span>, <span class="m">z</span> が3つずつ増えますが、電子密度はいつでも3次元のままです。しかも電子密度だけで分子の性質がすべて決まることを、Hohenberg–Kohn の定理が保証しています。</div>
+  <div class="card">波動関数は電子が1個増えるごとに座標変数 $x, y, z$ が3つずつ増えますが、電子密度はいつでも3次元のままです。しかも電子密度だけで分子の性質がすべて決まることを、Hohenberg–Kohn の定理が保証しています。</div>
   <p style="margin-top:20px;max-width:42em">ただし運動エネルギーだけは密度の式でうまく書けないため、同じ電子密度をつくる仮想の軌道である Kohn–Sham 軌道を借りて計算します。DFT でも HOMO や LUMO が出てくるのはこのためです。</p>
 </section>
 

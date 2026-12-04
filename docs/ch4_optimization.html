@@ -7,7 +7,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}]})"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@2/build/3Dmol-min.js"></script>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script src="common.js?v=6"></script>
@@ -18,7 +21,7 @@
 <section>
   <div class="kicker">第4章</div>
   <h1>構造最適化と振動：エネルギーの谷底を探して、揺らす</h1>
-  <p class="lead">第1章のポテンシャルエネルギー曲線は、原子が増えると多次元の曲面になり、ポテンシャルエネルギー曲面と呼ばれます。構造最適化は、この曲面の一番低い位置、つまり谷底を探す計算です。谷底で原子を少し動かすと、分子は振動します。</p>
+  <p class="lead">第1章のポテンシャルエネルギー曲線は、原子が増えると多次元の曲面になり、ポテンシャルエネルギー曲面と呼ばれます。構造最適化は、この曲面の極小点、つまりエネルギーの谷底を探す計算です。極小点で原子を少し動かすと、分子は振動します。</p>
   <nav class="map" id="map"></nav>
 </section>
 
@@ -31,7 +34,7 @@
     </div>
     <div>
       <div class="viewer" id="v-step" style="height:300px"><span class="tag">その時点の構造</span><span class="big" id="step-angle"></span></div>
-      <p style="margin-top:16px">ゆがんだ構造から最適化を始めます。1歩ずつ進めてみましょう。</p>
+      <p style="margin-top:16px">ゆがんだ構造から最適化を始めます。1ステップずつ進めてみましょう。</p>
       <input type="range" id="s-step" min="0" max="1" step="1" value="0">
       <div class="readout" id="step-text"></div>
     </div>
@@ -40,13 +43,13 @@
   <div class="tradeoff">
     <div><b aria-label="扱う"></b>出発した構造から坂を下って、一番近い谷底を見つける</div>
     <div><b aria-label="扱わない"></b>山を越えた先にある別の谷は探さない</div>
-    <div><b aria-label="影響"></b>もっと安定な形を見落とすことがある。形をいくつも取れる分子では、出発構造を変えて何度か最適化する</div>
+    <div><b aria-label="影響"></b>もっと安定な構造を見落とすことがある。配座をいくつも取れる分子では、出発構造を変えて何度か最適化する</div>
   </div>
 </section>
 
 <section>
   <div class="kicker">2　振動</div>
-  <h2>谷底で揺らすと、分子の振動が見える</h2>
+  <h2>極小点のまわりの復元力から、分子の振動数が求まる</h2>
   <div class="row">
     <div>
       <div class="viewer" id="v-vib"><span class="tag">水の振動</span><span class="big" id="vib-f"></span></div>
@@ -57,7 +60,10 @@
       <div class="readout" id="vib-text"></div>
     </div>
   </div>
-  <div class="card">振動数は、極小点のまわりの曲率、すなわちエネルギーの2階微分から計算します。この2階微分を並べた行列をヘッセ行列と呼びます。曲率が大きい方向ほど、振動数が高くなります。B3LYP の振動数は実験より少し高く出るので、0.96 前後を掛けてから実験の赤外スペクトルと比べるのが普通です。この値をスケーリング因子と呼びます。</div>
+  <div class="card">
+    <p>極小点のまわりはエネルギー曲面が $E \approx \frac{1}{2}kx^2$ のような2次関数に近く、原子を少しずらすとバネと同じ復元力 $-kx$ が働くため、分子は固有の振動数で振動します。</p>
+    <p>この振動数は極小点のまわりの曲率、すなわちエネルギーの2階微分から計算します。この2階微分を並べた行列をヘッセ行列と呼びます。曲率が大きい方向ほど、振動数が高くなります。<code>B3LYP</code> の振動数は実験より少し高く出るので、0.96 前後を掛けてから実験の赤外スペクトルと比べるのが普通です。この値をスケーリング因子と呼びます。</p>
+  </div>
 </section>
 
 <section>
@@ -69,18 +75,18 @@
     </div>
     <div>
       <p>H–O–H を 180° にした水の振動数を計算すると、変角の振動数が虚数になります。</p>
-      <p>この向きに動かすとエネルギーが下がるので、谷底ではなく峠にいることを表します。ある向きには谷底、別の向きには山頂になっている点を、鞍点と呼びます。</p>
+      <p>この向きに動かすとエネルギーが下がって曲率が負になるため、虚数として現れます。これは谷底ではなく峠にいることを表しており、ある向きには谷底、別の向きには山頂になっている点を鞍点と呼びます。</p>
     </div>
   </div>
-  <div class="card">構造最適化のあとは、必ず振動数を計算し、虚数がないことを確かめます。虚数がちょうど1つある構造は、反応の遷移状態の候補になります。</div>
+  <div class="card">構造最適化のあとに振動数を計算し、虚数がないことを確かめることがあります。また、虚数がちょうど1つある構造は、反応の遷移状態の候補になります。</div>
 </section>
 
 <section>
   <div class="kicker">まとめ</div>
-  <h2>構造最適化と振動数の計算は、いつも組で行う</h2>
+  <h2>構造最適化で極小点を探し、必要に応じて振動数で確かめる</h2>
   <div class="grid3">
-    <div class="stat"><div class="name">構造最適化</div><p>出発構造の近くの谷底を探す</p></div>
-    <div class="stat"><div class="name">振動数の計算</div><p>虚数がなければ谷底。赤外スペクトルとも比べられる</p></div>
+    <div class="stat"><div class="name">構造最適化</div><p>出発構造の近くの極小点を探す</p></div>
+    <div class="stat"><div class="name">振動数の計算</div><p>虚数がなければ極小点。赤外スペクトルとも比べられる</p></div>
     <div class="stat"><div class="name">虚数の振動数</div><p>ちょうど1つなら、反応の遷移状態の候補になる</p></div>
   </div>
 </section>
@@ -136,7 +142,7 @@ const STYLE = { stick: { radius: 0.13, color: "#d8d6cf" }, sphere: { scale: 0.28
     v.render();
     Plotly.restyle("v-surf", { x: [[p.r]], y: [[p.theta]], z: [[Math.min(p.kcal, cap) + 0.6]] }, [2]);
     document.getElementById("step-angle").textContent = p.theta.toFixed(1) + "°";
-    document.getElementById("step-text").innerHTML = `${k === P.length - 1 ? "谷底に着いた" : `${k + 1} 歩目`}。O–H ${p.r.toFixed(3)} Å<b>+${p.kcal.toFixed(1)} kcal/mol</b>`;
+    document.getElementById("step-text").innerHTML = `${k === P.length - 1 ? "収束" : `ステップ ${k + 1}`}。O–H ${p.r.toFixed(3)} Å<b>${p.kcal < 0.05 ? "0.0" : "+" + p.kcal.toFixed(1)} kcal/mol</b>`;
   }
   onInput(slider, update);
   update();
@@ -153,7 +159,8 @@ function vibViewer(id, data, k) {
   v.render();
   return v;
 }
-const wn = f => f < 0 ? `${(-f).toFixed(0)}i cm⁻¹` : `${f.toFixed(0)} cm⁻¹`;
+const fmtInt = n => Math.round(n).toLocaleString("en-US");
+const wn = f => f < 0 ? `${fmtInt(-f)}i cm⁻¹` : `${fmtInt(f)} cm⁻¹`;
 
 (() => {
   const d = D.vib, seg = document.getElementById("seg-vib");
@@ -165,7 +172,7 @@ const wn = f => f < 0 ? `${(-f).toFixed(0)}i cm⁻¹` : `${f.toFixed(0)} cm⁻¹
     document.getElementById("v-vib").querySelector("canvas")?.remove();
     v = vibViewer("v-vib", d, k);
     document.getElementById("vib-f").textContent = wn(d.freq[k]);
-    document.getElementById("vib-text").innerHTML = `実験 ${exp[k]} cm⁻¹<b>計算 × 0.96 = ${(d.freq[k] * 0.96).toFixed(0)} cm⁻¹</b>`;
+    document.getElementById("vib-text").innerHTML = `実験 ${fmtInt(exp[k])} cm⁻¹<b>計算 × 0.96 = ${fmtInt(d.freq[k] * 0.96)} cm⁻¹</b>`;
     seg.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === k));
   }
   seg.innerHTML = names.map(n => `<button>${n}</button>`).join("");
