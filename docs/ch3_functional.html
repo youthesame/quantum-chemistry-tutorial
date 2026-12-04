@@ -17,6 +17,7 @@
   .note-box code { background: var(--bg); }
 
   .heaven { margin-top: 28px; border: 2px dashed var(--accent); border-radius: 14px; color: var(--accent); }
+  .heaven.lrow.pick.on { border-style: solid; box-shadow: none; }
   .heaven .rung small, .heaven .info { color: var(--accent); }
   .heaven .zero { border-left: 3px solid var(--accent); padding-left: 6px; font-weight: 700; font-size: 14px; }
   .ladder { margin-top: 16px; border-left: 3px solid var(--ink); border-right: 3px solid var(--ink); padding: 0; }
@@ -91,14 +92,14 @@
   <div class="kicker">2　ヤコブのはしご</div>
   <h2>汎関数は、使う情報の多さで5段のはしごに並ぶ</h2>
   <p>Perdew は汎関数を、電子密度からどれだけの情報を使うかで5段に並べ、ヤコブのはしごになぞらえました。各段をクリックすると特徴が見えます。右の棒は55種類のベンチマークデータセット GMTKN55 での平均誤差で、単位は kcal/mol です。</p>
-  <div class="heaven lrow">
+  <div class="heaven lrow pick" id="heaven" role="button" tabindex="0">
     <div class="rung"><small>はしごの外</small><b>CCSD(T)</b></div>
-    <div class="info">誤差を測る基準</div>
+    <div class="info">誤差を測る基準<small>波動関数ベースの高精度法</small></div>
     <div class="lb"><span></span><div class="zero">0</div><b></b></div>
   </div>
   <div class="ladder" id="ladder"></div>
   <div class="note-box" id="ladder-note"></div>
-  <p class="hint">2段目から5段目は、分散力補正 <code>D3BJ</code> や <code>ωB97X-V</code> などに内蔵された分散力の項を含む値です。出典は<a href="references.html">参考文献・出典</a>にまとめています。</p>
+  <p class="hint">2段目から5段目は、分散力補正 <code>D3BJ</code> や <code>ωB97X-V</code> などに内蔵された分散力の項を含む値です。</p>
 </section>
 
 <section>
@@ -192,13 +193,13 @@ const D = window.CH3;
       desc: "電子が入っていない空軌道まで使って電子相関を見積もります。DFT の中で最高クラスの精度が出ますが、計算がとても重いため、高精度な確認用に使われます。"
     },
     {
-      no: "4段目", name: "混成", info: "+ HF の交換", sub: "緑は範囲分離",
-      fs: [["ωB97M-V", 3.3, true], ["ωB97X-V", 4.0, true], ["B3LYP-D3", 6.4, false], ["PBE0-D3", 6.5, false]],
+      no: "4段目", name: "混成", info: "+ HF の交換", sub: "",
+      fs: [["ωB97M-V", 3.3, false], ["ωB97X-V", 4.0, false], ["B3LYP-D3", 6.4, false], ["PBE0-D3", 6.5, false]],
       title: "4段目 混成：HF の交換を一部混ぜた、分子計算の標準",
-      desc: "1段目から3段目には、電子が自分自身の電荷雲と反発してしまう自己相互作用誤差が残ります。そこで、同じスピン同士の避け合いである交換を HF 法から一部混ぜて誤差を和らげます。緑の棒は次節の範囲分離を取り入れた汎関数です。"
+      desc: "1段目から3段目は交換項を密度で近似するため、電子が自分自身の電荷と反発してしまう自己相互作用誤差が残ります。そこで、この誤差が起きない HF 法の交換を一部混ぜて精度を高めます。"
     },
     {
-      no: "3段目", name: "メタGGA", info: "+ 運動エネルギー密度", sub: "実用では r²SCAN が定番",
+      no: "3段目", name: "メタGGA", info: "+ 運動エネルギー密度", sub: "",
       fs: [["SCAN-D3", 7.95, false]],
       title: "3段目 メタGGA：軌道の空間変化まで使う",
       desc: "密度とその傾きに加えて、軌道の空間変化を表す運動エネルギー密度を使います。GGA より精度が上がり、数値の安定性を高めた <code>r²SCAN</code> が広く使われます。"
@@ -212,18 +213,22 @@ const D = window.CH3;
     {
       no: "1段目", name: "LDA", info: "電子密度だけ", sub: "",
       fs: [["LDA", 22.67, false]],
-      title: "1段目 LDA：一様な電子の海をもとにした最も単純な近似",
-      desc: "各点の電子密度の値だけでエネルギーを見積もります。密度がどこでも一様な電子の海をもとに作られているため、分子の結合を強く見積もりすぎます。"
+      title: "1段目 LDA：均一な電子ガスをもとにした最も単純な近似",
+      desc: "各点の電子密度の値だけでエネルギーを見積もります。密度が空間のどこでも均一な一様電子ガスをもとに作られているため、密度が大きく変化する分子では結合を強く見積もりすぎます。"
     },
     {
       no: "地面", name: "HF", info: "電子相関なし", sub: "", ground: true,
       fs: [["HF", 29.46, false]],
       title: "地面 HF：相関は捨てるが、交換だけは厳密",
-      desc: "第1章の Hartree–Fock 法です。電子相関を丸ごと捨てるため誤差が大きい一方、同じスピン同士の避け合いである交換だけは軌道から厳密に計算します。そのため自己相互作用が起きません。"
+      desc: "第1章の Hartree–Fock 法です。電子相関を丸ごと捨てるため誤差が大きい一方、同じスピン同士の避け合いである交換相互作用だけは厳密に計算します。この厳密な交換項が、4段目の混成汎関数で一部混ぜて使われます。"
     }
   ];
   const bar = ([name, v, rs]) => `<div class="lb"><span class="fname">${name}</span><div class="track"><div class="fill ${rs ? "rs" : ""}" style="width:${v / max * 100}%"></div></div><b>${v.toFixed(1)}</b></div>`;
-  const ladder = document.getElementById("ladder"), note = document.getElementById("ladder-note");
+  const heaven = document.getElementById("heaven"), ladder = document.getElementById("ladder"), note = document.getElementById("ladder-note");
+  const heavenNote = {
+    title: "CCSD(T)：DFT ではない、波動関数ベースの超高精度な基準",
+    desc: "DFT のように電子密度から見積もるのではなく、波動関数から電子相関を直接計算する手法で、量子化学のゴールドスタンダードと呼ばれます。非常に正確ですが計算がとても重く大きな分子には使いにくいため、DFT の精度を測る基準として使われます。"
+  };
   ladder.innerHTML = rungs.map((r, i) => `<div class="lrow pick ${r.ground ? "ground" : ""}" data-i="${i}" role="button" tabindex="0">
       <div class="rung"><small>${r.no}</small><b>${r.name}</b></div>
       <div class="info">${r.info}${r.sub ? `<small>${r.sub}</small>` : ""}</div>
@@ -231,11 +236,14 @@ const D = window.CH3;
   let sel = 1; // 初期選択は4段目 混成
   function show(i) {
     sel = i;
+    heaven.classList.toggle("on", sel === -1);
     ladder.querySelectorAll(".lrow").forEach((el, j) => el.classList.toggle("on", j === sel));
-    note.innerHTML = `<b>${rungs[sel].title}</b>${rungs[sel].desc}`;
+    const item = sel === -1 ? heavenNote : rungs[sel];
+    note.innerHTML = `<b>${item.title}</b>${item.desc}`;
   }
-  ladder.querySelectorAll(".lrow").forEach(el => {
-    const pick = () => show(+el.dataset.i);
+  [heaven, ...ladder.querySelectorAll(".lrow")].forEach(el => {
+    const idx = el === heaven ? -1 : +el.dataset.i;
+    const pick = () => show(idx);
     el.onclick = pick;
     el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
   });
