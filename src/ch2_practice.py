@@ -175,7 +175,7 @@ compare_hcn_hnc(["def2-svp", "def2-tzvp", "def2-qzvp"])
 # ---
 # ## リンク
 #
-# - [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
+# [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
 #
 # | 解説ページ | Colab |
 # | --- | --- |

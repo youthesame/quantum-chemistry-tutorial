@@ -64,6 +64,9 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .flow span { background: var(--soft); border-radius: 8px; padding: 6px 12px; }
 .flow i { font-style: normal; color: var(--ink2); }
 a { color: inherit; }
+.colab-btn { display: inline-block; margin-top: 24px; font-size: 15px; font-weight: 700; text-decoration: none;
+             color: var(--bg); background: var(--ink); padding: 10px 22px; border-radius: 999px; }
+.colab-btn:hover { background: var(--accent); }
 .pager { max-width: 1080px; margin: 0 auto; padding: 28px 32px 64px; border-top: 1px solid var(--line);
          display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; }
 .pager a { text-decoration: none; }

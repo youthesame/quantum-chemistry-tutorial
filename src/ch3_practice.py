@@ -160,7 +160,7 @@ compare_methane_dimer(distance)
 # ---
 # ## リンク
 #
-# - [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
+# [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
 #
 # | 解説ページ | Colab |
 # | --- | --- |

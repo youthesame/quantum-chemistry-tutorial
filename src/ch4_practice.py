@@ -66,12 +66,12 @@ def optimize_water(start_angle=150, start_r=1.14):
     xs = list(range(1, len(steps) + 1))
     rel = [(e - steps[-1][0]) * HARTREE_KCAL for e, _ in steps]
     angs = [a for _, a in steps]
-    print(f"{len(steps)} 歩で谷底に到着：最終の角度 {angs[-1]:.1f}°")
+    print(f"{len(steps)} ステップで収束：最終の角度 {angs[-1]:.1f}°")
 
     fig = make_subplots(rows=1, cols=2, subplot_titles=["相対エネルギー / kcal/mol", "H–O–H の角度 / °"])
     fig.add_trace(go.Scatter(x=xs, y=rel, mode="lines+markers", line=dict(color=POS, width=3), marker=dict(size=8)), row=1, col=1)
     fig.add_trace(go.Scatter(x=xs, y=angs, mode="lines+markers", line=dict(color=NEG, width=3), marker=dict(size=8)), row=1, col=2)
-    fig.update_xaxes(title_text="歩数", dtick=1)
+    fig.update_xaxes(title_text="ステップ", dtick=1)
     fig.update_layout(template="simple_white", height=300, margin=dict(l=50, r=20, t=45, b=45), showlegend=False)
     fig.show()
     return water
@@ -87,9 +87,9 @@ def calc_vibrations(mol, compare_exp=True):
 
     if compare_exp and len(freq) == 3:
         for i, (name, f, exp) in enumerate(zip(["変角", "対称伸縮", "逆対称伸縮"], freq, [1595, 3657, 3756])):
-            print(f"mode {i} {name:4s}: 計算 {f:6.0f} cm⁻¹　× 0.96 = {f * 0.96:6.0f} cm⁻¹　実験 {exp} cm⁻¹")
+            print(f"mode {i} {name:4s}: 計算 {f:7,.0f} cm⁻¹　× 0.96 = {f * 0.96:7,.0f} cm⁻¹　実験 {exp:,} cm⁻¹")
     else:
-        labels = [f"{-f:.0f}i cm⁻¹" if f < 0 else f"{f:.0f} cm⁻¹" for f in freq]
+        labels = [f"{-f:,.0f}i cm⁻¹" if f < 0 else f"{f:,.0f} cm⁻¹" for f in freq]
         print("振動数:", ", ".join(labels))
     print(f"虚数の振動数: {n_imag} 個 → {'谷底です' if n_imag == 0 else '谷底ではありません'}")
     return freq, modes
@@ -141,7 +141,7 @@ check_linear_water()
 # ---
 # ## リンク
 #
-# - [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
+# [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
 #
 # | 解説ページ | Colab |
 # | --- | --- |
