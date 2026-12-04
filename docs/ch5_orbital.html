@@ -7,11 +7,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <script src="https://cdn.jsdelivr.net/npm/3dmol@2/build/3Dmol-min.js"></script>
 <script src="common.js?v=6"></script>
 <script src="ch5_data.js?v=2"></script>
 <style>
+  code { white-space: nowrap; }
+  .tradeoff code { background: var(--bg); }
   .spectrum { position: relative; height: 56px; border-radius: 10px; margin-top: 28px;
     background: linear-gradient(90deg, #d9d6ce 0%, #d9d6ce 41.8%, #7b2fbe 41.8%, #2a5bd6 48%, #19a3c8 54%, #3cb44b 60%, #f2d22e 68%, #f08a24 76%, #d62f2f 88%, #8c1a1a 100%); }
   .spectrum .tick { position: absolute; top: -8px; bottom: -8px; width: 3px; margin-left: -1.5px; background: var(--ink); }
@@ -39,7 +41,7 @@
     </div>
     <div>
       <p>二重結合の数を変えてみましょう。</p>
-      <input type="range" id="s-poly" min="0" max="5" step="1" value="0">
+      <input type="range" id="s-poly" min="0" max="5" step="1" value="1">
       <div class="slider-labels"><span>1個</span><span>6個</span></div>
       <div class="seg" id="seg-mo"><button class="on">HOMO</button><button>LUMO</button></div>
       <svg id="gap" viewBox="0 0 360 230" width="100%"></svg>
@@ -50,8 +52,9 @@
 
 <section>
   <div class="kicker">2　吸収する光</div>
-  <h2>差が小さくなると、吸収する光が紫外から可視光へ移る</h2>
-  <p>励起エネルギーを、時間依存密度汎関数理論、TDDFT という方法で計算し、吸収する光の波長に直しました。黒い線が今の分子、薄い線がほかの長さの分子です。</p>
+  <h2>HOMO–LUMO ギャップが小さくなると、吸収する光が紫外から可視光へ移る</h2>
+  <p>時間依存密度汎関数理論である TDDFT で励起エネルギーを計算し、吸収波長へ換算しました。黒い線が選んだ分子、薄い線がほかの長さの分子です。</p>
+  <div class="seg" id="seg-spec"></div>
   <div class="spectrum" id="spectrum"></div>
   <div class="spec-axis" id="spec-axis"></div>
   <div class="grid3" style="margin-top:36px" id="spec-stats"></div>
@@ -59,14 +62,14 @@
   <div class="tradeoff">
     <div><b aria-label="扱う"></b>電子1個が、HOMO などの軌道から別の軌道へ遷移する変化を計算する</div>
     <div><b aria-label="扱わない"></b>周りの溶媒の影響と、分子の振動で吸収の幅が広がる効果は入れない</div>
-    <div><b aria-label="影響"></b>吸収波長が、実験と数十 nm ずれることがある。分子内で離れた場所へ電子が移る電荷移動励起では B3LYP がずれやすいため、第3章の CAM-B3LYP や ωB97X-V のような範囲分離汎関数を使う</div>
+    <div><b aria-label="影響"></b><span>吸収波長が、実験と数十 nm ずれることがある。分子内で離れた場所へ電子が移る電荷移動励起では <code>B3LYP</code> がずれやすいため、第3章の <code>CAM-B3LYP</code> や <code>ωB97X-V</code> のような範囲分離汎関数を使う</span></div>
   </div>
 </section>
 
 <section>
   <div class="kicker">まとめ</div>
   <h2>近似を重ねて、分子の色まで計算できた</h2>
-  <p>原子核を止め、電子を1個ずつ扱い、電子相関を汎関数で補い、軌道を基底関数で表しました。それぞれの近似で何を捨てたかを知っていれば、計算結果をどこまで信じてよいかを判断できます。</p>
+  <p>Born–Oppenheimer 近似で原子核を固定し、平均場近似で電子を1個ずつ扱い、交換相関汎関数と基底関数を選んで計算してきました。それぞれの近似で何を扱い何を捨てたかを知っていれば、計算結果をどこまで信じてよいかを判断できます。</p>
 </section>
 
 <nav class="pager">
@@ -108,17 +111,24 @@ document.querySelectorAll("#seg-mo button").forEach((b, i) => b.onclick = () => 
 });
 
 // 場面2：吸収波長を、紫外から可視光までの帯の上に置く
-const lo = 150, hi = 700, pos = nm => (nm - lo) / (hi - lo) * 100;
+const lo = 150, hi = 700, pos = nm => Math.max(0, Math.min(100, (nm - lo) / (hi - lo) * 100));
 document.getElementById("spec-axis").innerHTML = [150, 200, 300, 380, 500, 600, 700]
   .map(nm => `<span style="left:${pos(nm)}%">${nm === 380 ? "380 nm 可視光 →" : nm}</span>`).join("");
+const segSpec = document.getElementById("seg-spec");
+segSpec.innerHTML = C.map(c => `<button data-b="${c.bonds}">${c.bonds}個</button>`).join("");
+segSpec.querySelectorAll("button").forEach(b => b.onclick = () => {
+  const n = +b.dataset.b, idx = shown.findIndex(c => c.bonds === n);
+  if (idx >= 0) { slider.value = idx; update(); } else { drawSpectrum(n); }
+});
 function drawSpectrum(n) {
+  segSpec.querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.b === n));
   document.getElementById("spectrum").innerHTML = C.map(c =>
-    `<div class="tick ${c.bonds === n ? "" : "dim"}" style="left:${pos(Math.min(c.nm, hi))}%">${c.bonds === n ? `<span>${c.nm.toFixed(0)} nm</span>` : ""}</div>`).join("");
+    `<div class="tick ${c.bonds === n ? "" : "dim"}" style="left:${pos(c.nm)}%">${c.bonds === n ? `<span>${c.nm.toFixed(0)} nm</span>` : ""}</div>`).join("");
   const c = C.find(c => c.bonds === n), EXP = { 2: 217, 3: 258, 4: 290 };
   document.getElementById("spec-stats").innerHTML = `
     <div class="stat"><div class="name">${nameOf(n)}</div><span class="num">${c.nm.toFixed(0)}</span> <span class="unit">nm で吸収</span></div>
     <div class="stat"><div class="name">励起エネルギー</div><span class="num">${c.excite.toFixed(2)}</span> <span class="unit">eV</span></div>
-    <div class="stat"><div class="name">実験値</div>${EXP[n] ? `<span class="num">${EXP[n]}</span> <span class="unit">nm</span>` : `<p>このページでは扱わない</p>`}</div>`;
+    <div class="stat"><div class="name">実験値</div>${EXP[n] ? `<span class="num">${EXP[n]}</span> <span class="unit">nm</span>` : `<span class="num">—</span>`}</div>`;
 }
 update();
 </script>
