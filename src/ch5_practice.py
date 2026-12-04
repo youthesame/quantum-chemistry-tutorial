@@ -88,7 +88,7 @@ def compare_polyenes(chains):
         exp_str = f"　実験 {EXP_NM[n]} nm" if n in EXP_NM else ""
         print(f"{_name(n):10s}: ギャップ {lumo - homo:.2f} eV　吸収 {nm:.0f} nm{exp_str}")
 
-    fig = make_subplots(rows=1, cols=2, subplot_titles=["HOMO と LUMO の準位 / eV", "吸収する光の波長 / nm"])
+    fig = make_subplots(rows=1, cols=2, subplot_titles=["HOMO と LUMO の準位 (eV)", "吸収する光の波長 (nm)"])
     fig.add_trace(go.Scatter(x=labels, y=lumos, name="LUMO", mode="lines+markers", line=dict(color=POS, width=3), marker=dict(size=9)), row=1, col=1)
     fig.add_trace(go.Scatter(x=labels, y=homos, name="HOMO", mode="lines+markers", line=dict(color=NEG, width=3), marker=dict(size=9)), row=1, col=1)
     fig.add_trace(go.Bar(x=labels, y=nms, name="計算", marker_color=ACCENT, text=[f"{w:.0f}" for w in nms], textposition="outside"), row=1, col=2)
@@ -136,8 +136,6 @@ show_homo_lumo(results[n])
 # %% [markdown]
 # ---
 # ## リンク
-#
-# [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
 #
 # | 解説ページ | Colab |
 # | --- | --- |

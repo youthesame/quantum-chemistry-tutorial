@@ -130,7 +130,7 @@ const STYLE = { stick: { radius: 0.13, color: "#d8d6cf" }, sphere: { scale: 0.28
   const ax = t => ({ title: { text: t, font: { size: 12 } }, tickfont: { size: 10 }, backgroundcolor: "rgba(0,0,0,0)" });
   const layout = { margin: { l: 0, r: 0, t: 0, b: 0 }, showlegend: false, paper_bgcolor: "rgba(0,0,0,0)",
     font: { family: "Noto Sans JP, sans-serif", color: "#5f5e5a" },
-    scene: { xaxis: ax("O–H / Å"), yaxis: ax("角度 / °"), zaxis: { ...ax("kcal/mol"), range: [0, cap + 1] },
+    scene: { xaxis: ax("O–H (Å)"), yaxis: ax("角度 (°)"), zaxis: { ...ax("kcal/mol"), range: [0, cap + 1] },
              camera: { eye: { x: 1.6, y: -1.4, z: 0.9 } }, aspectratio: { x: 1, y: 1, z: 0.6 } } };
   Plotly.newPlot("v-surf", [surf, pathTrace, here(0)], layout, { displayModeBar: false, responsive: true });
 

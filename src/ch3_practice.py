@@ -17,10 +17,11 @@
 # @title 準備: 実行するだけ。
 import sys, subprocess
 if "google.colab" in sys.modules:
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyscf", "py3Dmol"], check=True)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyscf", "dftd4", "py3Dmol"], check=True)
 
 import plotly.graph_objects as go
 import py3Dmol
+from dftd4.pyscf import DFTD4Dispersion
 from pyscf import gto, scf, dft
 from pyscf.tools import cubegen
 
@@ -37,7 +38,7 @@ def show_water_density(iso=0.03):
     dm = mf.make_rdm1()
     rho = dft.numint.eval_rho(mol, mol.eval_gto("GTOval", mf.grids.coords), dm)
     inside = float(mf.grids.weights[rho > iso] @ rho[rho > iso])
-    print(f"等値面 {iso}: この面の内側にいる電子 {inside:.1f} 個 / 10 個")
+    print(f"等値面 {iso}: この面の内側にいる電子 10 個中 {inside:.1f} 個")
 
     cubegen.density(mol, "density.cube", dm, nx=60, ny=60, nz=60)
     text = open("density.cube").read()
@@ -73,8 +74,8 @@ def plot_water_atomization(functionals):
                            text=[f"{v:.1f}" for v in vals], textposition="outside"))
     fig.add_vline(x=233.0, line_dash="dash", line_color=POS, annotation_text="実験値 233")
     fig.update_layout(template="simple_white", height=max(240, 48 * len(functionals) + 80),
-                      margin=dict(l=80, r=60, t=40, b=45), title="水の原子化エネルギー / kcal/mol",
-                      xaxis=dict(range=[0, max(vals + [250]) * 1.12], title="エネルギー / kcal/mol"))
+                      margin=dict(l=80, r=60, t=40, b=45), title="水の原子化エネルギー (kcal/mol)",
+                      xaxis=dict(range=[0, max(vals + [250]) * 1.12], title="エネルギー (kcal/mol)"))
     fig.show()
 
 
@@ -89,7 +90,7 @@ def _xyz(atoms):
 
 
 def compare_methane_dimer(distance=3.8):
-    """メタン2分子の相互作用エネルギーを B3LYP と ωB97X-V で比べる。"""
+    """メタン2分子の相互作用エネルギーを B3LYP・B3LYP-D4・ωB97X-V で比べる。"""
     a = _methane(0, False)
     b = _methane(distance, True)
     view = py3Dmol.view(width=440, height=280)
@@ -104,11 +105,17 @@ def compare_methane_dimer(distance=3.8):
         mf.nlcgrids.level = 1
         return mf.kernel()
 
-    names, vals = ["B3LYP", "ωB97X-V"], []
-    for xc in ["b3lyp", "wb97x_v"]:
-        e = (dimer_e(a + b, xc) - 2 * dimer_e(a, xc)) * HARTREE_KCAL
-        vals.append(e)
-        print(f"{xc:8s}: {e:+.2f} kcal/mol")
+    def d4_e(geom):
+        return float(DFTD4Dispersion(gto.M(atom=geom, verbose=0), xc="b3lyp").kernel()[0])
+
+    e_b3lyp = (dimer_e(a + b, "b3lyp") - 2 * dimer_e(a, "b3lyp")) * HARTREE_KCAL
+    e_b3lyp_d4 = e_b3lyp + (d4_e(a + b) - 2 * d4_e(a)) * HARTREE_KCAL
+    e_wb97xv = (dimer_e(a + b, "wb97x_v") - 2 * dimer_e(a, "wb97x_v")) * HARTREE_KCAL
+
+    names = ["B3LYP", "B3LYP-D4", "ωB97X-V"]
+    vals = [e_b3lyp, e_b3lyp_d4, e_wb97xv]
+    for name, v in zip(names, vals):
+        print(f"{name:8s}: {v:+.2f} kcal/mol")
 
     colors = ["#9a9994" if v >= 0 else POS for v in vals]
     fig = go.Figure(go.Bar(x=names, y=vals, marker_color=colors,
@@ -148,7 +155,7 @@ plot_water_atomization(functionals)
 # %% [markdown]
 # ## 実習3: 分散力とメタン二量体
 #
-# B3LYP と分散力を含む ωB97X-V を比べます（約1分、負なら引力）。
+# B3LYP と、分散力を含む B3LYP-D4・ωB97X-V を比べます（約1分、負なら引力）。
 #
 # 試してみよう：`distance` を `3.4` や `5.0` に変えると、近すぎるときの反発や遠くの弱まりが見えます。
 
@@ -159,8 +166,6 @@ compare_methane_dimer(distance)
 # %% [markdown]
 # ---
 # ## リンク
-#
-# [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
 #
 # | 解説ページ | Colab |
 # | --- | --- |

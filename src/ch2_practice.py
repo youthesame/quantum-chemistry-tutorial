@@ -94,7 +94,7 @@ def plot_water_angles():
     fig = go.Figure(go.Bar(y=names, x=vals, orientation="h", marker_color=colors,
                            text=[f"{v:.1f}°" for v in vals], textposition="outside"))
     fig.update_layout(template="simple_white", height=250, margin=dict(l=160, r=50, t=40, b=40),
-                      title="分極関数の有無による水の結合角", xaxis=dict(range=[95, 114], title="結合角 / °"))
+                      title="分極関数の有無による水の結合角", xaxis=dict(range=[95, 114], title="結合角 (°)"))
     fig.show()
 
 
@@ -118,7 +118,7 @@ def compare_hcn_hnc(bases):
         diffs.append(diff)
         print(f"{basis:10s}: 基底関数 {mol.nao:3d} 個、時間 {dt:4.1f} 秒、差 {diff:.1f} kcal/mol")
 
-    fig = make_subplots(rows=1, cols=2, subplot_titles=["計算時間 / 秒", "HNC − HCN のエネルギー差 / kcal/mol"])
+    fig = make_subplots(rows=1, cols=2, subplot_titles=["計算時間 (秒)", "HNC − HCN のエネルギー差 (kcal/mol)"])
     fig.add_trace(go.Bar(x=bases, y=secs, marker_color=POS, text=[f"{s:.1f}s" for s in secs], textposition="outside"), row=1, col=1)
     fig.add_trace(go.Bar(x=bases, y=diffs, marker_color=NEG, text=[f"{d:.1f}" for d in diffs], textposition="outside"), row=1, col=2)
     fig.add_hline(y=15.0, line_dash="dash", line_color="#17171a", annotation_text="実験 約 15", row=1, col=2)
@@ -174,8 +174,6 @@ compare_hcn_hnc(["def2-svp", "def2-tzvp", "def2-qzvp"])
 # %% [markdown]
 # ---
 # ## リンク
-#
-# [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
 #
 # | 解説ページ | Colab |
 # | --- | --- |

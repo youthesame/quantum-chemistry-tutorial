@@ -68,7 +68,7 @@ def optimize_water(start_angle=150, start_r=1.14):
     angs = [a for _, a in steps]
     print(f"{len(steps)} ステップで収束：最終の角度 {angs[-1]:.1f}°")
 
-    fig = make_subplots(rows=1, cols=2, subplot_titles=["相対エネルギー / kcal/mol", "H–O–H の角度 / °"])
+    fig = make_subplots(rows=1, cols=2, subplot_titles=["相対エネルギー (kcal/mol)", "H–O–H の角度 (°)"])
     fig.add_trace(go.Scatter(x=xs, y=rel, mode="lines+markers", line=dict(color=POS, width=3), marker=dict(size=8)), row=1, col=1)
     fig.add_trace(go.Scatter(x=xs, y=angs, mode="lines+markers", line=dict(color=NEG, width=3), marker=dict(size=8)), row=1, col=2)
     fig.update_xaxes(title_text="ステップ", dtick=1)
@@ -140,8 +140,6 @@ check_linear_water()
 # %% [markdown]
 # ---
 # ## リンク
-#
-# [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
 #
 # | 解説ページ | Colab |
 # | --- | --- |

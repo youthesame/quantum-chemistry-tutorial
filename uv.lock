@@ -39,6 +39,7 @@ name = "b3-qchem-tutorial"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "dftd4" },
     { name = "geometric" },
     { name = "ipykernel" },
     { name = "jupytext" },
@@ -54,6 +55,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "dftd4", specifier = ">=4.3.1" },
     { name = "geometric" },
     { name = "ipykernel" },
     { name = "jupytext" },
@@ -101,7 +103,7 @@ name = "cffi"
 version = "2.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pycparser" },
+    { name = "pycparser", marker = "implementation_name != 'PyPy'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz", hash = "sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be", size = 530807, upload-time = "2026-08-03T21:21:18.939Z" }
 wheels = [
@@ -174,6 +176,25 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/0f/d5/c66da9b79e5bdb124974bfe172b4daf3c984ebd9c2a06e2b8a4dc7331c72/defusedxml-0.7.1.tar.gz", hash = "sha256:1bb3032db185915b62d7c6209c5a8792be6a32ab2fedacc84e01b52c51aa3e69", size = 75520, upload-time = "2021-03-08T10:59:26.269Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl", hash = "sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61", size = 25604, upload-time = "2021-03-08T10:59:24.45Z" },
+]
+
+[[package]]
+name = "dftd4"
+version = "4.3.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cffi" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f4/70/b1587207baa8137fd3c9beefb40177d468b3da8e85859eab707a42eaedb4/dftd4-4.3.1.tar.gz", hash = "sha256:ccaa2ba190e57798c692f33d616637fbae874dbe3e08a3dc5c756dd590c11f04", size = 1612312, upload-time = "2026-10-28T11:39:57.937Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d2/b0/e19baa8c78815418c93b4a2894243a4210bd34e01fa0af06257026b8d1a4/dftd4-4.3.1-cp311-cp311-macosx_15_0_x86_64.whl", hash = "sha256:249dda70e2635a5054b2be3e3cf7ba8a08bbb54e5afaf5f73faf37fcbfbf41fa", size = 2298040, upload-time = "2026-10-28T11:39:27.863Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/17/4531e5992616154c5d6d6dc3a560969d800afcaaed4e241bd1fadf81d7f6/dftd4-4.3.1-cp311-cp311-macosx_26_0_arm64.whl", hash = "sha256:c5b645a8b16909ca993f671180654085ebe4f45a802f5e6550ba94e473f9861b", size = 1612792, upload-time = "2026-10-28T11:39:29.603Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/8a/5f72f4ae6a7a45d794fe2da64b97189fbc9c75309baa56e4a46f6e7ab105/dftd4-4.3.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:7f1e28e8cc4805c7360cefee0023d42cadd1679dc269289bfca8b1de6b0c6f7f", size = 5372451, upload-time = "2026-10-28T11:39:31.399Z" },
+    { url = "https://files.pythonhosted.org/packages/7a/26/6df197ff2a17558d52a4d24d33b9b6398351f19e8f74135e300a9000fdad/dftd4-4.3.1-cp312-cp312-macosx_15_0_x86_64.whl", hash = "sha256:2381b79cc67e2bcc56ad6e809cc0637f16335ad3960f88aae86bdd4e08c95dcf", size = 2298120, upload-time = "2026-10-28T11:39:33.054Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/91/d056634a61a4568edaacb3ce93a01c30f9043dcef8800aab0dc5d4fe6017/dftd4-4.3.1-cp312-cp312-macosx_26_0_arm64.whl", hash = "sha256:9462bd962953bd63e341f8eb3a30e3e529d8adb3d43942cec2c7b4d54cfd6959", size = 1612832, upload-time = "2026-10-28T11:39:34.716Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/ba/8340f917ed41418aa87d7c1d440d59d3de5dd8ffd0e3463291b70010eaac/dftd4-4.3.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9084dfad8dfb815215f9320ab983fb586e552e1f872d83e96140b8e383b7d2ce", size = 5372469, upload-time = "2026-10-28T11:39:36.665Z" },
 ]
 
 [[package]]

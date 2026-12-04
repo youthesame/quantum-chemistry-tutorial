@@ -180,7 +180,7 @@ const D = window.CH3;
     v.removeAllShapes();
     v.addIsosurface(vol, { isoval: d.levels[k], color: NEG, opacity: 0.45 });
     v.render();
-    document.getElementById("rho-n").textContent = `${d.inside[k].toFixed(1)} 個 / 10 個`;
+    document.getElementById("rho-n").textContent = `10 個中 ${d.inside[k].toFixed(1)} 個`;
   }
   onInput(slider, update);
   update();
@@ -299,7 +299,7 @@ const D = window.CH3;
     `<line x1="${x(r)}" x2="${x(r)}" y1="${T}" y2="${B}" stroke="#e2dfd7" stroke-width="1"/>
      <text x="${x(r)}" y="${B + 18}" font-size="11" fill="#5f5e5a" text-anchor="middle">${r}</text>`).join("") +
     `<text x="${L}" y="14" font-size="12" fill="#5f5e5a">HF の交換の割合 ↑</text>
-     <text x="${R}" y="${H - 6}" font-size="12" fill="#5f5e5a" text-anchor="end">電子間の距離 r / Å →</text>`;
+     <text x="${R}" y="${H - 6}" font-size="12" fill="#5f5e5a" text-anchor="end">電子間の距離 r (Å) →</text>`;
   const pts = fn => {
     const out = [];
     for (let i = 0; i <= 60; i++) {

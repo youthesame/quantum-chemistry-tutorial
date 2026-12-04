@@ -60,7 +60,7 @@ def plot_h2_curve(distances):
                              textposition="top center", marker=dict(color=POS, size=12), showlegend=False))
     fig.update_layout(template="simple_white", height=340, margin=dict(l=55, r=20, t=40, b=45), showlegend=False,
                       title="H₂ のポテンシャルエネルギー曲線：実験値 0.741 Å",
-                      xaxis_title="原子核の間の距離 / Å", yaxis_title="相対エネルギー / kcal/mol")
+                      xaxis_title="原子核の間の距離 (Å)", yaxis_title="相対エネルギー (kcal/mol)")
     fig.show()
 
 
@@ -77,7 +77,7 @@ def run_water_scf():
     fig = go.Figure(go.Scatter(x=steps, y=history, mode="lines+markers", line=dict(color=NEG, width=3), marker=dict(size=8)))
     fig.update_layout(template="simple_white", height=320, margin=dict(l=70, r=20, t=40, b=45),
                       title=f"水の SCF 収束：{len(history)} 回で収束",
-                      xaxis_title="反復回数", yaxis_title="全エネルギー / Hartree")
+                      xaxis_title="反復回数", yaxis_title="全エネルギー (Hartree)")
     fig.show()
     return mol, mf
 
@@ -144,8 +144,6 @@ show_water_orbital(water, orbital)
 # %% [markdown]
 # ---
 # ## リンク
-#
-# [教材トップ（GitHub Pages）](https://youthesame.github.io/quantum-chemistry-tutorial/)
 #
 # | 解説ページ | Colab |
 # | --- | --- |
