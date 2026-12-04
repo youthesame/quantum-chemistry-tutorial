@@ -127,27 +127,33 @@ print("準備完了")
 # ## 実習1: 水の電子密度（3D）
 #
 # 電子密度と、等値面の内側の電子数を表示します。
+#
+# 試してみよう：`iso` を `0.3` や `0.003` に変えて、雲の大きさと内側の電子数がどう変わるか見てみましょう。
 
 # %%
-iso = 0.03  # 0.3 や 0.003 に変えてみよう
+iso = 0.03
 show_water_density(iso)
 
 # %% [markdown]
 # ## 実習2: 汎関数と原子化エネルギー
 #
 # 水の原子化エネルギーを HF から B3LYP まで比べます。
+#
+# 試してみよう：リストに `"pbe0"` や `"wb97x_v"` を足して再実行してみましょう。
 
 # %%
-functionals = ["hf", "lda", "pbe", "r2scan", "b3lyp"]  # "pbe0" や "wb97x_v" も足してみよう
+functionals = ["hf", "lda", "pbe", "r2scan", "b3lyp"]
 plot_water_atomization(functionals)
 
 # %% [markdown]
 # ## 実習3: 分散力とメタン二量体
 #
 # B3LYP と分散力を含む ωB97X-V を比べます（約1分、負なら引力）。
+#
+# 試してみよう：`distance` を `3.4` や `5.0` に変えると、近すぎるときの反発や遠くの弱まりが見えます。
 
 # %%
-distance = 3.8  # 炭素間の距離 (Å)。3.4 や 5.0 も試してみよう
+distance = 3.8  # 炭素間の距離 (Å)
 compare_methane_dimer(distance)
 
 # %% [markdown]

@@ -108,9 +108,11 @@ print("準備完了")
 # ## 実習1: 水の構造最適化
 #
 # ゆがんだ構造から安定な結合角へ収束する様子を見ます。
+#
+# 試してみよう：`start_angle` を `80` や `120` に変えても、同じ 103° 付近の谷底に着くことを確かめましょう。
 
 # %%
-water = optimize_water(start_angle=150)  # 80 や 120 に変えてみよう
+water = optimize_water(start_angle=150)
 
 # %% [markdown]
 # ## 実習2: 振動数の計算とアニメーション
@@ -119,6 +121,9 @@ water = optimize_water(start_angle=150)  # 80 や 120 に変えてみよう
 
 # %%
 freq, modes = calc_vibrations(water)
+
+# %% [markdown]
+# 試してみよう：`mode` を `1` や `2` に変えると、対称伸縮・逆対称伸縮も見られます。
 
 # %%
 mode = 0  # 0: 変角、1: 対称伸縮、2: 逆対称伸縮

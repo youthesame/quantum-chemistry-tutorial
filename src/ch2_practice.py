@@ -134,9 +134,11 @@ print("準備完了")
 # ## 実習1: 水分子の基底関数
 #
 # 基底関数の内訳とエネルギーを確認します。
+#
+# 試してみよう：`basis` を `"sto-3g"` や `"def2-tzvp"` に変えて、関数の数とエネルギーの変化を見てみましょう。
 
 # %%
-basis = "def2-svp"  # "sto-3g" や "def2-tzvp" に変えてみよう
+basis = "def2-svp"
 
 mol = gto.M(atom=WATER, basis=basis, verbose=0)
 mf = dft.RKS(mol, xc="b3lyp").run()
