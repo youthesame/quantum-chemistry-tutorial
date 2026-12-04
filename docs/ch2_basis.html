@@ -52,10 +52,7 @@
       <div class="readout" style="margin-top:16px">ガウス関数 <span id="g-n" style="color:var(--ink);font-weight:700"></span> 個</div>
       <input type="range" id="s-gauss" min="1" max="6" step="1" value="1">
       <div class="slider-labels"><span>1個</span><span>6個</span></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px">
-        <div class="readout" style="margin:0;border-top:2px solid var(--ink);padding-top:10px">全体の一致度<b id="g-ov" style="font-size:28px"></b></div>
-        <div class="readout" style="margin:0;border-top:2px solid var(--ink);padding-top:10px">原子核上の高さ<b id="g-peak" style="font-size:28px"></b></div>
-      </div>
+      <div class="readout" style="margin-top:24px;border-top:2px solid var(--ink);padding-top:10px">本物との一致度<b id="g-ov"></b></div>
     </div>
   </div>
   <div class="card">灰色の本物の1s軌道は原子核の真上で鋭く尖っており、ガウス関数を何個足しても完全には再現できません。それでも結合や反応に関わるのは原子核から離れた外側の領域なので影響は小さく、積分が圧倒的に速いガウス関数を使います。複数のガウス関数を決まった比率で足し、1つの基底関数として使うことを縮約と呼びます。</div>
@@ -177,7 +174,6 @@ const D = window.CH2;
     { type: "surface", x: xs, y: xs, z: gsum(D.gauss[n - 1]), name: "ガウス関数の和", showlegend: true, showscale: false,
       colorscale: [[0, "#dbe9fa"], [1, NEG]], hoverinfo: "skip" }];
   Plotly.newPlot(el, traces(1), layout, { displayModeBar: false, responsive: true });
-  const s0 = 1 / Math.sqrt(Math.PI);
   const fmtOv = ov => {
     const pct = ov * 100, diff = 100 - pct;
     return pct.toFixed(diff < 1e-3 ? 4 : diff < 1e-2 ? 3 : 2) + "%";
@@ -186,7 +182,6 @@ const D = window.CH2;
     const n = +document.getElementById("s-gauss").value, g = D.gauss[n - 1];
     document.getElementById("g-n").textContent = n;
     document.getElementById("g-ov").textContent = fmtOv(g.overlap);
-    document.getElementById("g-peak").textContent = (g.coef.reduce((a, b) => a + b, 0) / s0 * 100).toFixed(0) + "%";
     Plotly.restyle(el, { z: [gsum(g)] }, [1]);
   }
   document.getElementById("s-gauss").addEventListener("input", update);
